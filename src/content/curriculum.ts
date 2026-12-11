@@ -27,12 +27,12 @@ export interface DayMeta {
 }
 
 export const STRANDS: Record<Strand, { label: string; color: string }> = {
-  sets: { label: '집합', color: '#2a9d8f' },
-  logic: { label: '논리', color: '#5c6ac4' },
-  counting: { label: '세기', color: '#e76f51' },
-  reasoning: { label: '증명 감각', color: '#b5838d' },
-  graphs: { label: '그래프', color: '#1d7fb8' },
-  algorithms: { label: '알고리즘', color: '#d4a017' },
+  sets: { label: '집합', color: '#0d9488' },
+  logic: { label: '논리', color: '#4f46e5' },
+  counting: { label: '세기', color: '#ea580c' },
+  reasoning: { label: '증명 감각', color: '#c026d3' },
+  graphs: { label: '그래프', color: '#0284c7' },
+  algorithms: { label: '알고리즘', color: '#ca8a04' },
 };
 
 export const WEEKS = [

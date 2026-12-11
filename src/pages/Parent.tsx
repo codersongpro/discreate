@@ -4,6 +4,8 @@ import { useStore, exportData, hashPin, ALL_STRANDS } from '../store/useStore';
 import { DAYS, STRANDS } from '../content/curriculum';
 import { useCourse, streakOf, fmtMin } from '../engine/hooks';
 import { todayKey } from '../engine/adaptive';
+import { GAMES } from '../games/logic';
+import { UNIT } from '../games/GameShell';
 
 export function Parent() {
   const pinHash = useStore((s) => s.settings.pinHash);
@@ -85,6 +87,17 @@ function Dashboard() {
           </table></div>
         </section>
       </div>
+
+      <section className="card stack">
+        <h2>게임 기록</h2>
+        <p className="small muted">게임은 차시를 마치면 열려요. 게임 시간도 총 탐구 시간에 들어가요. 게임을 한 날: {Object.keys(s.gameLog).length}일</p>
+        <div className="table-scroll"><table className="data small">
+          <thead><tr><th>게임</th><th>개념</th><th>한 횟수</th><th>최고 기록</th><th>평균</th><th>마지막</th></tr></thead>
+          <tbody>{GAMES.map((g) => { const r = s.games[g.id]; return (
+            <tr key={g.id} className={r ? '' : 'dim'}><td style={{ textAlign: 'left' }}>{g.title}</td><td>{g.concept}</td><td>{r?.plays ?? 0}</td><td>{r ? `${r.best}${UNIT[g.mode]}` : '-'}</td><td>{r ? (r.total / r.plays).toFixed(1) : '-'}</td><td>{r ? r.last.slice(5).replace('-', '/') : '-'}</td></tr>
+          ); })}</tbody>
+        </table></div>
+      </section>
 
       <section className="card stack">
         <h2>차시별 기록</h2>

@@ -39,7 +39,7 @@ export function CountTreeExplorer() {
         <Stepper label="모자" value={h} set={setH} min={0} max={2} />
         <div className="callout idea">가지 끝의 개수 = {cats.map((c) => c.n).join(' × ')} = <b data-testid="leaves">{leaves}</b>가지</div>
       </div>
-      <div className="viz-wrap" style={{ maxHeight: 420, overflow: 'auto' }}><svg width={14 + 90 * cats.length + 20} height={H}>{els}<circle cx={14} cy={H / 2} r={5} fill="#14213d" /></svg></div>
+      <div className="viz-wrap" style={{ maxHeight: 420, overflow: 'auto' }}><svg width={14 + 90 * cats.length + 20} height={H}>{els}<circle cx={14} cy={H / 2} r={5} fill="#1e1b4b" /></svg></div>
     </div>
   );
 }
@@ -129,7 +129,7 @@ export function ParityExplorer() {
       </div>
       <div className="stack">
         <div className="eyebrow">동전 뒤집기</div>
-        <div style={{ width: 90, height: 90, borderRadius: '50%', display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: 22, background: coin % 2 ? '#8d99ae' : 'var(--amber)', border: '3px solid var(--ink)' }}>{coin % 2 ? '뒷면' : '앞면'}</div>
+        <div style={{ width: 90, height: 90, borderRadius: '50%', display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: 22, background: coin % 2 ? '#9b98b8' : 'var(--amber)', border: '3px solid var(--ink)' }}>{coin % 2 ? '뒷면' : '앞면'}</div>
         <div className="row"><button className="btn" onClick={() => setCoin(coin + 1)}>뒤집기</button><span className="mono">{coin}번</span></div>
       </div>
     </div>

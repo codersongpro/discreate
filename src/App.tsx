@@ -7,6 +7,7 @@ import { Diagnostic } from './pages/Diagnostic';
 import { Notes } from './pages/Notes';
 import { Maker } from './pages/Maker';
 import { Parent } from './pages/Parent';
+import { Arcade, GamePlay } from './pages/Arcade';
 
 export default function App() {
   return (
@@ -17,6 +18,8 @@ export default function App() {
           <Route path="day/:day" element={<DayPage />} />
           <Route path="practice/:day" element={<Practice />} />
           <Route path="diagnostic" element={<Diagnostic />} />
+          <Route path="games" element={<Arcade />} />
+          <Route path="games/:id" element={<GamePlay />} />
           <Route path="notes" element={<Notes />} />
           <Route path="maker" element={<Maker />} />
           <Route path="parent" element={<Parent />} />

@@ -19,15 +19,15 @@ export interface GameMeta {
 
 /** 배운 날(unlockDay)을 마치면 열리는 게임들 */
 export const GAMES: GameMeta[] = [
-  { id: 'sort', title: '분류 러시', tagline: '규칙에 맞으면 ○, 아니면 ✕', concept: '집합과 조건', unlockDay: 1, color: '#21b8a0', mode: 'timed', how: '규칙을 읽고, 나오는 도형이 그 모임에 들어가는지 빠르게 판단해요. 맞히면 콤보가 쌓여요.' },
-  { id: 'lamp', title: '논리 램프', tagline: '스위치를 켜서 램프를 밝혀라', concept: '그리고·또는·아님', unlockDay: 5, color: '#5b6cff', mode: 'timed', how: '식이 참이 되도록 스위치를 켜고 꺼요. 램프가 켜지면 다음 식으로 넘어가요.' },
-  { id: 'nim', title: '돌 가져가기', tagline: '마지막 돌을 가져가면 승리', concept: '불변량과 필승 전략', unlockDay: 15, color: '#ff7a45', mode: 'match', how: '번갈아 돌을 1~3개 가져가요. 마지막 돌을 가져가는 쪽이 이겨요. 로봇을 이길 비밀 규칙을 찾아보세요.' },
-  { id: 'hanoi', title: '하노이 탑', tagline: '최소 횟수로 탑 옮기기', concept: '점화식과 재귀', unlockDay: 16, color: '#e05a8a', mode: 'stages', how: '작은 원판 위에 큰 원판을 올릴 수 없어요. 탑 전체를 오른쪽 기둥으로 옮겨요. 원판이 하나 늘면 횟수는 어떻게 될까요?' },
-  { id: 'bits', title: '이진 블리츠', tagline: '카드를 뒤집어 숫자 만들기', concept: '이진수', unlockDay: 17, color: '#f2b705', mode: 'timed', how: '1, 2, 4, 8, 16 카드를 앞면/뒷면으로 뒤집어 목표 숫자를 만들어요.' },
-  { id: 'stroke', title: '한붓 퍼즐', tagline: '선을 모두 한 번씩', concept: '오일러 경로', unlockDay: 20, color: '#2f9bdb', mode: 'stages', how: '점을 차례로 눌러 모든 선을 정확히 한 번씩 지나요. 어디서 시작해야 할지가 열쇠예요.' },
-  { id: 'route', title: '최단 경로 레이스', tagline: '가장 빠른 길을 찾아라', concept: '최단 경로', unlockDay: 21, color: '#7b5cff', mode: 'timed', how: 'S에서 T까지 숫자(시간)의 합이 가장 작은 길을 만들어요.' },
-  { id: 'color', title: '지도 색칠', tagline: '이웃은 다른 색으로', concept: '그래프 색칠', unlockDay: 22, color: '#22a06b', mode: 'stages', how: '선으로 이어진 점은 서로 다른 색이어야 해요. 주어진 색 수만으로 칠해요.' },
-  { id: 'machine', title: '기계 판정관', tagline: '통과? 거부?', concept: '상태 기계', unlockDay: 27, color: '#c2410c', mode: 'timed', how: '기계에 입력을 넣어 끝난 상태가 이중 원이면 통과예요. 빠르게 판정해요.' },
+  { id: 'sort', title: '분류 러시', tagline: '이 도형은 모임에 들어갈까?', concept: '집합과 조건', unlockDay: 1, color: '#12a594', mode: 'timed', how: '규칙을 읽고 도형이 그 모임에 들어가는지 빠르게 판단해요. 연달아 맞히면 콤보 점수가 붙어요.' },
+  { id: 'lamp', title: '논리 램프', tagline: '스위치를 켜서 램프를 밝혀요', concept: '그리고·또는·아님', unlockDay: 5, color: '#5b6cff', mode: 'timed', how: '식이 참이 되도록 스위치를 켜고 꺼요. 램프에 불이 들어오면 다음 식으로 넘어가요.' },
+  { id: 'nim', title: '돌 가져가기', tagline: '마지막 돌을 가져가면 이겨요', concept: '필승 전략', unlockDay: 15, color: '#f76b15', mode: 'match', how: '로봇과 번갈아 돌을 1~3개씩 가져가요. 마지막 돌을 가져가는 쪽이 이겨요. 로봇은 판마다 강해져요.' },
+  { id: 'hanoi', title: '하노이 탑', tagline: '가장 적은 횟수로 탑 옮기기', concept: '점화식', unlockDay: 16, color: '#d6409f', mode: 'stages', how: '원판을 하나씩 옮겨 탑 전체를 오른쪽 기둥으로 옮겨요. 작은 원판 위에 큰 원판은 올릴 수 없어요.' },
+  { id: 'bits', title: '이진 블리츠', tagline: '카드를 뒤집어 수 만들기', concept: '이진수', unlockDay: 17, color: '#e5a000', mode: 'timed', how: '16, 8, 4, 2, 1 카드를 뒤집어 목표 수를 만들어요. 앞면인 카드의 점을 모두 더한 값이 목표와 같으면 성공이에요.' },
+  { id: 'stroke', title: '한붓 퍼즐', tagline: '모든 선을 딱 한 번씩', concept: '한붓그리기', unlockDay: 20, color: '#0091ff', mode: 'stages', how: '점을 차례로 눌러 모든 선을 한 번씩만 지나가요. 어느 점에서 시작하느냐가 중요해요.' },
+  { id: 'route', title: '최단 경로 레이스', tagline: '가장 빠른 길을 찾아요', concept: '최단 경로', unlockDay: 21, color: '#8e4ec6', mode: 'timed', how: 'S에서 T까지 가는 길을 만들어요. 선 위 숫자를 더한 값이 가장 작은 길이어야 해요.' },
+  { id: 'color', title: '지도 색칠', tagline: '이웃끼리는 다른 색으로', concept: '그래프 색칠', unlockDay: 22, color: '#30a46c', mode: 'stages', how: '선으로 이어진 두 점은 색이 달라야 해요. 주어진 색만 써서 모든 점을 칠해요.' },
+  { id: 'machine', title: '기계 판정관', tagline: '통과일까, 거부일까?', concept: '상태 기계', unlockDay: 27, color: '#e54d2e', mode: 'timed', how: '입력을 하나씩 따라가 보세요. 이중 원 상태에서 끝나면 통과, 아니면 거부예요.' },
 ];
 export const gameMeta = (id: string) => GAMES.find((g) => g.id === id);
 export const TIME_LIMIT = 60; // 시간 제한 게임: 초
@@ -144,8 +144,8 @@ export interface RouteRound { graph: Graph; s: string; t: string; best: number }
 export function routeRound(rng: Rng, level: number): RouteRound {
   const n = Math.min(5 + level, 9);
   for (;;) {
-    const g = randomGraph(rng, { n, extra: 2 + level, weights: [1, level <= 2 ? 5 : 9] });
-    g.nodes[0].label = 'S'; g.nodes[n - 1].label = 'T';
+    const labels = ['S', ...'ABCDEFG'.slice(0, n - 2).split(''), 'T'];
+    const g = randomGraph(rng, { n, extra: 2 + level, weights: [1, level <= 2 ? 5 : 9], labels });
     const best = dijkstra(g, g.nodes[0].id).get(g.nodes[n - 1].id)!;
     const direct = g.edges.some((e) => (e.a === g.nodes[0].id && e.b === g.nodes[n - 1].id) || (e.b === g.nodes[0].id && e.a === g.nodes[n - 1].id));
     if (!direct) return { graph: g, s: g.nodes[0].id, t: g.nodes[n - 1].id, best };

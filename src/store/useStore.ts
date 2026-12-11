@@ -18,6 +18,7 @@ export interface DayProgress {
   startedAt?: string;
   ms: number;
 }
+export interface GameRecord { best: number; plays: number; last: string; total: number }
 export interface FreeNote { id: string; title: string; body: string; ts: number }
 export interface MadeProblem { id: string; kind: 'graph' | 'knights' | 'text'; title: string; data: unknown; ts: number }
 
@@ -35,6 +36,8 @@ export interface LabState {
   made: MadeProblem[];
   settings: { unlockMode: 'daily' | 'free'; pinHash: string | null; problemsPerDay: number };
   activity: Record<string, number>; // 날짜 → 학습 시간(ms)
+  games: Record<string, GameRecord>; // 게임 id → 기록
+  gameLog: Record<string, string[]>; // 날짜 → 그날 한 게임 id
 
   setName(name: string): void;
   getDay(day: number): DayProgress;
@@ -48,6 +51,7 @@ export interface LabState {
   deleteMade(id: string): void;
   finishDiagnostic(levels: Partial<Record<Strand, Level>>): void;
   setSettings(p: Partial<LabState['settings']>): void;
+  recordGame(id: string, score: number, ms: number): boolean;
   importData(json: string): boolean;
   reset(): void;
 }
@@ -65,6 +69,8 @@ const initial = {
   made: [] as MadeProblem[],
   settings: { unlockMode: 'daily' as const, pinHash: null, problemsPerDay: 4 },
   activity: {} as Record<string, number>,
+  games: {} as Record<string, GameRecord>,
+  gameLog: {} as Record<string, string[]>,
 };
 
 export const useStore = create<LabState>()(
@@ -97,6 +103,18 @@ export const useStore = create<LabState>()(
         strands: Object.fromEntries(ALL_STRANDS.map((k) => [k, { level: levels[k] ?? s.strands[k].level, streak: 0 }])) as Record<Strand, StrandState>,
       })),
       setSettings: (p) => set((s) => ({ settings: { ...s.settings, ...p } })),
+      /** 게임 한 판 기록. 최고 기록을 넘으면 true */
+      recordGame: (id, score, ms) => {
+        const prev = get().games[id];
+        const k = todayKey();
+        const newBest = !prev || score > prev.best;
+        set((s) => ({
+          games: { ...s.games, [id]: { best: Math.max(prev?.best ?? 0, score), plays: (prev?.plays ?? 0) + 1, total: (prev?.total ?? 0) + score, last: k } },
+          gameLog: { ...s.gameLog, [k]: [...new Set([...(s.gameLog[k] ?? []), id])] },
+        }));
+        if (ms > 1000) get().addTime(0, Math.min(ms, 15 * 60_000));
+        return newBest && score > 0;
+      },
       importData: (json) => {
         try {
           const d = JSON.parse(json);
@@ -106,19 +124,20 @@ export const useStore = create<LabState>()(
             name: String(pick('name')).slice(0, 20), strands: pick('strands'), diagnosticDone: !!pick('diagnosticDone'), days: pick('days'),
             attempts: Array.isArray(d.attempts) ? d.attempts : [], notes: pick('notes'), freeNotes: Array.isArray(d.freeNotes) ? d.freeNotes : [],
             made: Array.isArray(d.made) ? d.made : [], settings: { ...initial.settings, ...pick('settings') }, activity: pick('activity'),
+            games: d.games && typeof d.games === 'object' ? d.games : {}, gameLog: d.gameLog && typeof d.gameLog === 'object' ? d.gameLog : {},
           });
           return true;
         } catch { return false; }
       },
       reset: () => set({ ...initial, strands: initialStrands() }),
     }),
-    { name: 'discrete-lab-v1', version: 1, storage: createJSONStorage(() => localStorage) },
+    { name: 'discrete-lab-v1', version: 2, storage: createJSONStorage(() => localStorage), migrate: (old) => ({ ...initial, ...(old as object) }) as LabState },
   ),
 );
 
 export function exportData(): string {
-  const { name, strands, diagnosticDone, days, attempts, notes, freeNotes, made, settings, activity } = useStore.getState();
-  return JSON.stringify({ app: 'discrete-lab', version: 1, exportedAt: new Date().toISOString(), name, strands, diagnosticDone, days, attempts, notes, freeNotes, made, settings, activity }, null, 2);
+  const { name, strands, diagnosticDone, days, attempts, notes, freeNotes, made, settings, activity, games, gameLog } = useStore.getState();
+  return JSON.stringify({ app: 'discrete-lab', version: 1, exportedAt: new Date().toISOString(), name, strands, diagnosticDone, days, attempts, notes, freeNotes, made, settings, activity, games, gameLog }, null, 2);
 }
 
 /** 보호자 PIN: SHA-256 해시만 저장 (아이가 실수로 들어가지 않게 막는 용도이며 보안 장치는 아님) */

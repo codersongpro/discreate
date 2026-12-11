@@ -2,14 +2,14 @@
 import type { ReactNode } from 'react';
 import type { Graph, Machine, DecisionNode, Token, Visual, TableSpec } from '../core/types';
 
-export const PALETTE = ['#e76f51', '#2a9d8f', '#f4a300', '#5c6ac4', '#8d99ae'];
+export const PALETTE = ['#f2555a', '#0d9488', '#e5a000', '#4f46e5', '#8f8cab'];
 const TOKEN_FILL: Record<Token['color'], string> = { red: '#e63946', blue: '#3a86ff', yellow: '#ffbe0b' };
 
 /* ---------- 도형 토큰 ---------- */
 export function TokenSvg({ token, size = 34 }: { token: Token; size?: number }) {
   const r = token.size === 'big' ? 15 : 9;
   const fill = TOKEN_FILL[token.color];
-  const stroke = '#14213d';
+  const stroke = '#1e1b4b';
   return (
     <svg width={size} height={size} viewBox="0 0 36 36" aria-hidden>
       {token.shape === 'circle' && <circle cx={18} cy={18} r={r} fill={fill} stroke={stroke} strokeWidth={1.5} />}
@@ -63,7 +63,7 @@ export function GraphView(p: GraphViewProps) {
           const a = pos.get(e.a), b = pos.get(e.b);
           if (!a || !b) return null;
           const onPath = pathEdges.has([e.a, e.b].sort().join('|'));
-          const color = bad.has(i) ? '#e63946' : sel.has(i) ? '#1b998b' : onPath ? '#f4a300' : '#8d99ae';
+          const color = bad.has(i) ? '#e63946' : sel.has(i) ? '#0d9488' : onPath ? '#6d5dfc' : '#9b98b8';
           const w = sel.has(i) || onPath ? 1.4 : 0.8;
           const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
           return (
@@ -73,7 +73,7 @@ export function GraphView(p: GraphViewProps) {
               {p.weights && e.w !== undefined && (
                 <g>
                   <rect x={mx - 3} y={my - 2.6} width={6} height={5.2} rx={1.2} fill="#fff" stroke={color} strokeWidth={0.4} />
-                  <text x={mx} y={my + 1.3} fontSize={3.6} textAnchor="middle" fontWeight={700} fill="#14213d">{e.w}</text>
+                  <text x={mx} y={my + 1.3} fontSize={3.6} textAnchor="middle" fontWeight={700} fill="#1e1b4b">{e.w}</text>
                 </g>
               )}
               {p.gates && (e.w ?? 0) > 0 && (
@@ -95,7 +95,7 @@ export function GraphView(p: GraphViewProps) {
           const inPath = p.path?.includes(n.id);
           const last = p.path?.at(-1) === n.id;
           const dim = p.dimNodes?.includes(n.id);
-          const fill = c !== undefined ? PALETTE[c] : blocked ? '#cfd5df' : last ? '#f4a300' : inPath ? '#ffe3a3' : hl ? '#ffe3a3' : '#fff';
+          const fill = c !== undefined ? PALETTE[c] : blocked ? '#cfd5df' : last ? '#ffb224' : inPath ? '#e4e1ff' : hl ? '#ffe3a3' : '#fff';
           const isStar = n.id === '★';
           return (
             <g key={n.id} className="node" onClick={p.onNode ? (ev) => { ev.stopPropagation(); p.onNode!(n.id); } : undefined} data-node={n.id} opacity={dim ? 0.35 : 1}>
@@ -103,11 +103,11 @@ export function GraphView(p: GraphViewProps) {
               {isStar ? (
                 <text x={n.x} y={n.y + 2.6} fontSize={8} textAnchor="middle" fill="#f4a300">★</text>
               ) : n.label === '' ? (
-                <circle cx={n.x} cy={n.y} r={1.4} fill="#8d99ae" />
+                <circle cx={n.x} cy={n.y} r={1.4} fill="#9b98b8" />
               ) : (
                 <>
-                  <circle cx={n.x} cy={n.y} r={4} fill={fill} strokeDasharray={blocked ? '1.2 0.8' : undefined} stroke={hl ? '#f4a300' : '#14213d'} strokeWidth={hl ? 1.1 : 0.7} />
-                  <text x={n.x} y={n.y + 1.35} fontSize={3.8} textAnchor="middle" fontWeight={700} fill={c !== undefined ? '#fff' : '#14213d'}>{p.labels?.[n.id] ?? n.label ?? n.id}</text>
+                  <circle cx={n.x} cy={n.y} r={4} fill={fill} strokeDasharray={blocked ? '1.2 0.8' : undefined} stroke={hl ? '#e5a000' : '#1e1b4b'} strokeWidth={hl ? 1.1 : 0.7} />
+                  <text x={n.x} y={n.y + 1.35} fontSize={3.8} textAnchor="middle" fontWeight={700} fill={c !== undefined ? '#fff' : '#1e1b4b'}>{p.labels?.[n.id] ?? n.label ?? n.id}</text>
                   {blocked && (
                     <g aria-label="막힌 방">
                       <circle cx={n.x + 3.4} cy={n.y - 3.4} r={1.9} fill="#e63946" stroke="#fff" strokeWidth={0.4} />
@@ -165,7 +165,7 @@ export function VennView({ sets, counts, shade, height = 260, children }: { sets
           return <text key={i} x={lx} y={ly} fontSize={sets.length === 3 ? 4.2 : 3.6} fontWeight={700} textAnchor={sets.length === 3 && i === 0 ? 'start' : sets.length === 3 && i === 1 ? 'end' : 'middle'} fill={SET_COLORS[i]}>{s}</text>;
         })}
         {counts && Object.entries(counts).map(([reg, v]) => RP[reg] && (
-          <text key={reg} x={RP[reg][0]} y={RP[reg][1] + 1.5} fontSize={5} textAnchor="middle" fontWeight={800} fill="#14213d">{v}</text>
+          <text key={reg} x={RP[reg][0]} y={RP[reg][1] + 1.5} fontSize={5} textAnchor="middle" fontWeight={800} fill="#1e1b4b">{v}</text>
         ))}
         {children}
       </svg>
@@ -216,7 +216,7 @@ export function MachineView({ m, current, height = 300 }: { m: Machine; current?
     <div className="viz-wrap">
       <svg className="viz" viewBox={`0 0 ${W} ${H}`} style={{ maxHeight: height }} role="img" aria-label="상태 기계">
         <defs>
-          <marker id="arr" viewBox="0 0 10 10" refX={9} refY={5} markerWidth={4} markerHeight={4} orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33415c" /></marker>
+          <marker id="arr" viewBox="0 0 10 10" refX={9} refY={5} markerWidth={4} markerHeight={4} orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#403d6e" /></marker>
           <marker id="arrq" viewBox="0 0 10 10" refX={9} refY={5} markerWidth={4} markerHeight={4} orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e76f51" /></marker>
         </defs>
         {[...groups.entries()].map(([key, labels]) => {
@@ -224,7 +224,7 @@ export function MachineView({ m, current, height = 300 }: { m: Machine; current?
           const a = P.get(from)!;
           const unknown = to.startsWith('?');
           const label = labels.join(', ');
-          const color = unknown ? '#e76f51' : '#33415c';
+          const color = unknown ? '#e76f51' : '#403d6e';
           if (unknown) {
             // 도착이 지워진 화살표: 짧은 화살표 + 물음표
             const dir = from === m.states[0] ? -1 : 1;
@@ -241,7 +241,7 @@ export function MachineView({ m, current, height = 300 }: { m: Machine; current?
             return (
               <g key={key}>
                 <path d={`M ${a.x - 3} ${a.y - R + 0.8} C ${a.x - 9} ${a.y - R - 10}, ${a.x + 9} ${a.y - R - 10}, ${a.x + 3} ${a.y - R + 0.8}`} fill="none" stroke={color} strokeWidth={0.6} markerEnd="url(#arr)" />
-                <text x={a.x} y={a.y - R - 8} fontSize={3.4} textAnchor="middle" fill="#14213d" fontWeight={700}>{label}</text>
+                <text x={a.x} y={a.y - R - 8} fontSize={3.4} textAnchor="middle" fill="#1e1b4b" fontWeight={700}>{label}</text>
               </g>
             );
           }
@@ -256,7 +256,7 @@ export function MachineView({ m, current, height = 300 }: { m: Machine; current?
             <g key={key}>
               <path d={`M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`} fill="none" stroke={color} strokeWidth={0.6} markerEnd="url(#arr)" />
               <rect x={cx - label.length * 1.1 - 1} y={cy - 2.6} width={label.length * 2.2 + 2} height={4.4} rx={1} fill="#fbfcfd" />
-              <text x={cx} y={cy + 0.9} fontSize={3.4} textAnchor="middle" fill="#14213d" fontWeight={700}>{label}</text>
+              <text x={cx} y={cy + 0.9} fontSize={3.4} textAnchor="middle" fill="#1e1b4b" fontWeight={700}>{label}</text>
             </g>
           );
         })}
@@ -265,9 +265,9 @@ export function MachineView({ m, current, height = 300 }: { m: Machine; current?
           const on = current === s;
           return (
             <g key={s} data-state={s}>
-              {s === m.start && <line x1={p.x - R - 7} y1={p.y} x2={p.x - R - 0.5} y2={p.y} stroke="#33415c" strokeWidth={0.6} markerEnd="url(#arr)" />}
-              <circle cx={p.x} cy={p.y} r={R} fill={on ? '#f4a300' : '#fff'} stroke="#14213d" strokeWidth={0.7} />
-              {m.accept.includes(s) && <circle cx={p.x} cy={p.y} r={R - 1.3} fill="none" stroke="#14213d" strokeWidth={0.5} />}
+              {s === m.start && <line x1={p.x - R - 7} y1={p.y} x2={p.x - R - 0.5} y2={p.y} stroke="#403d6e" strokeWidth={0.6} markerEnd="url(#arr)" />}
+              <circle cx={p.x} cy={p.y} r={R} fill={on ? '#f4a300' : '#fff'} stroke="#1e1b4b" strokeWidth={0.7} />
+              {m.accept.includes(s) && <circle cx={p.x} cy={p.y} r={R - 1.3} fill="none" stroke="#1e1b4b" strokeWidth={0.5} />}
               <text x={p.x} y={p.y + 1.2} fontSize={s.length > 2 ? 2.9 : 3.6} textAnchor="middle" fontWeight={700}>{s}</text>
             </g>
           );
@@ -282,18 +282,18 @@ export function TreeView({ tree, height = 260 }: { tree: DecisionNode; height?: 
   const els: ReactNode[] = [];
   const walk = (n: DecisionNode, x: number, y: number, span: number, key: string) => {
     if (n.leaf) {
-      els.push(<g key={key}><rect x={x - 8} y={y - 3.5} width={16} height={7} rx={1.5} fill="#e3f4f1" stroke="#1b998b" strokeWidth={0.5} /><text x={x} y={y + 1.2} fontSize={3.2} textAnchor="middle" fontWeight={700}>{n.leaf}</text></g>);
+      els.push(<g key={key}><rect x={x - 8} y={y - 3.5} width={16} height={7} rx={1.5} fill="#dcf6f1" stroke="#0d9488" strokeWidth={0.5} /><text x={x} y={y + 1.2} fontSize={3.2} textAnchor="middle" fontWeight={700}>{n.leaf}</text></g>);
       return;
     }
     const cy = y + 20;
     const kids: [DecisionNode | undefined, number, string][] = [[n.yes, x - span / 2, '예'], [n.no, x + span / 2, '아니오']];
     for (const [k, kx, lab] of kids) {
       if (!k) continue;
-      els.push(<g key={`${key}${lab}`}><line x1={x} y1={y + 3.5} x2={kx} y2={cy - 3.5} stroke="#8d99ae" strokeWidth={0.5} /><text x={(x + kx) / 2 + (lab === '예' ? -3 : 4)} y={(y + cy) / 2} fontSize={3} fill={lab === '예' ? '#1b998b' : '#e76f51'} fontWeight={700} textAnchor="middle">{lab}</text></g>);
+      els.push(<g key={`${key}${lab}`}><line x1={x} y1={y + 3.5} x2={kx} y2={cy - 3.5} stroke="#9b98b8" strokeWidth={0.5} /><text x={(x + kx) / 2 + (lab === '예' ? -3 : 4)} y={(y + cy) / 2} fontSize={3} fill={lab === '예' ? '#0d9488' : '#e76f51'} fontWeight={700} textAnchor="middle">{lab}</text></g>);
       walk(k, kx, cy, span / 2, key + lab);
     }
     const w = Math.max(22, (n.q?.length ?? 0) * 2.6);
-    els.push(<g key={key}><rect x={x - w / 2} y={y - 3.8} width={w} height={7.6} rx={3.8} fill="#fff" stroke="#14213d" strokeWidth={0.5} /><text x={x} y={y + 1.2} fontSize={3.1} textAnchor="middle" fontWeight={700}>{n.q}</text></g>);
+    els.push(<g key={key}><rect x={x - w / 2} y={y - 3.8} width={w} height={7.6} rx={3.8} fill="#fff" stroke="#1e1b4b" strokeWidth={0.5} /><text x={x} y={y + 1.2} fontSize={3.1} textAnchor="middle" fontWeight={700}>{n.q}</text></g>);
   };
   walk(tree, 50, 6, 48, 'r');
   return <div className="viz-wrap"><svg className="viz" viewBox="0 0 100 52" style={{ maxHeight: height }} role="img" aria-label="질문 나무">{els}</svg></div>;
@@ -307,15 +307,15 @@ export function GridView({ rows, cols, blocked, values }: { rows: number; cols: 
   return (
     <div className="viz-wrap">
       <svg className="viz" viewBox="0 0 100 70" style={{ maxHeight: 300 }} role="img" aria-label="격자">
-        {Array.from({ length: rows + 1 }, (_, r) => <line key={`h${r}`} x1={ox} y1={oy + r * cell} x2={ox + cols * cell} y2={oy + r * cell} stroke="#8d99ae" strokeWidth={0.6} />)}
-        {Array.from({ length: cols + 1 }, (_, c) => <line key={`v${c}`} x1={ox + c * cell} y1={oy} x2={ox + c * cell} y2={oy + rows * cell} stroke="#8d99ae" strokeWidth={0.6} />)}
+        {Array.from({ length: rows + 1 }, (_, r) => <line key={`h${r}`} x1={ox} y1={oy + r * cell} x2={ox + cols * cell} y2={oy + r * cell} stroke="#9b98b8" strokeWidth={0.6} />)}
+        {Array.from({ length: cols + 1 }, (_, c) => <line key={`v${c}`} x1={ox + c * cell} y1={oy} x2={ox + c * cell} y2={oy + rows * cell} stroke="#9b98b8" strokeWidth={0.6} />)}
         {Array.from({ length: rows + 1 }, (_, r) => Array.from({ length: cols + 1 }, (_, c) => {
           const x = ox + c * cell, y = oy + r * cell;
           const v = values?.[r]?.[c];
           if (bl.has(`${r},${c}`)) return <text key={`${r}${c}`} x={x} y={y + 2.2} fontSize={7} textAnchor="middle" fill="#e63946" fontWeight={800}>✕</text>;
-          return <g key={`${r}${c}`}><circle cx={x} cy={y} r={v !== undefined && v !== null ? 3.2 : 1.1} fill={v !== undefined && v !== null ? '#fff' : '#33415c'} stroke="#14213d" strokeWidth={v !== undefined && v !== null ? 0.4 : 0} />{v !== undefined && v !== null && <text x={x} y={y + 1.2} fontSize={3.2} textAnchor="middle" fontWeight={700}>{v}</text>}</g>;
+          return <g key={`${r}${c}`}><circle cx={x} cy={y} r={v !== undefined && v !== null ? 3.2 : 1.1} fill={v !== undefined && v !== null ? '#fff' : '#403d6e'} stroke="#1e1b4b" strokeWidth={v !== undefined && v !== null ? 0.4 : 0} />{v !== undefined && v !== null && <text x={x} y={y + 1.2} fontSize={3.2} textAnchor="middle" fontWeight={700}>{v}</text>}</g>;
         }))}
-        <text x={ox - 1} y={oy - 2.5} fontSize={3.4} fontWeight={700} fill="#1b998b">출발</text>
+        <text x={ox - 1} y={oy - 2.5} fontSize={3.4} fontWeight={700} fill="#0d9488">출발</text>
         <text x={ox + cols * cell + 1} y={oy + rows * cell + 5} fontSize={3.4} fontWeight={700} textAnchor="end" fill="#e76f51">도착</text>
       </svg>
     </div>

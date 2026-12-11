@@ -33,7 +33,7 @@ test('온보딩: 이름이 저장되고 1일차만 열려 있다', async ({ page
   await expect(page.getByTestId('day-1')).toBeEnabled();
   await expect(page.getByTestId('day-2')).toBeDisabled();
   await page.reload();
-  await expect(page.getByText('연구원 지안')).toBeVisible();
+  await expect(page.getByText('지안 연구원', { exact: false })).toBeVisible();
 });
 
 test('그래프 차시(19일차) 전체 흐름: 실험 → 발견 → 문제 → 정리 → 완료 후 새로고침해도 유지', async ({ page }) => {
@@ -123,4 +123,35 @@ test('탐구 노트: 자유 노트를 저장하면 새로고침 후에도 남아
   await page.getByTestId('save-note').click();
   await page.reload();
   await expect(page.getByText('홀짝 규칙')).toBeVisible();
+});
+
+test('게임장: 1일차를 마치면 분류 러시가 열리고, 한 판 기록이 남는다', async ({ page }) => {
+  test.setTimeout(120_000);
+  await onboard(page);
+  await page.goto('/#/games');
+  await expect(page.getByLabel('분류 러시 잠김')).toBeVisible();
+  await patchState(page, "s.days[1] = { step: 3, explored: true, problems: [], ms: 0, completedAt: '2026-01-01T10:00:00' };");
+  await expect(page.getByTestId('daily-game')).toBeVisible();
+  await page.getByTestId('game-sort').click();
+  await page.getByTestId('game-start').click();
+  for (let i = 0; i < 4; i++) await page.getByTestId('g-yes').click();
+  await expect(page.getByText(/점수/)).toBeVisible();
+  // 60초 제한이 끝나면 결과 화면과 기록이 남음
+  await page.waitForTimeout(61_000);
+  await expect(page.getByTestId('game-final')).toBeVisible();
+  const rec = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).state.games.sort, KEY);
+  expect(rec.plays).toBe(1);
+});
+
+test('게임: 하노이 탑 3개를 최소 횟수로 옮기면 별 3개', async ({ page }) => {
+  await onboard(page);
+  await patchState(page, "s.days[16] = { step: 3, explored: true, problems: [], ms: 0, completedAt: '2026-01-01T10:00:00' };");
+  await page.goto('/#/games/hanoi');
+  await page.getByTestId('game-start').click();
+  for (const [a, b] of [[0, 2], [0, 1], [2, 1], [0, 2], [1, 0], [1, 2], [0, 2]]) {
+    await page.getByTestId(`g-peg-${a}`).click();
+    await page.getByTestId(`g-peg-${b}`).click();
+  }
+  await expect(page.getByText('단계 성공!')).toBeVisible();
+  await expect(page.getByTestId('game-score')).toHaveText('3');
 });

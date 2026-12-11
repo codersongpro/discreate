@@ -121,8 +121,8 @@ function Lamp({ on }: { on: boolean }) {
   return (
     <svg width={90} height={110} viewBox="0 0 90 110" role="img" aria-label={on ? '전구 켜짐' : '전구 꺼짐'}>
       {on && <circle cx={45} cy={42} r={40} fill="#ffd166" opacity={0.35} />}
-      <circle cx={45} cy={42} r={26} fill={on ? '#ffd166' : '#e8ecf2'} stroke="#14213d" strokeWidth={2} />
-      <rect x={33} y={68} width={24} height={20} rx={3} fill="#8d99ae" stroke="#14213d" strokeWidth={2} />
+      <circle cx={45} cy={42} r={26} fill={on ? '#ffd166' : '#e8ecf2'} stroke="#1e1b4b" strokeWidth={2} />
+      <rect x={33} y={68} width={24} height={20} rx={3} fill="#9b98b8" stroke="#1e1b4b" strokeWidth={2} />
       <text x={45} y={106} textAnchor="middle" fontSize={12} fontWeight={700}>{on ? '참' : '거짓'}</text>
     </svg>
   );

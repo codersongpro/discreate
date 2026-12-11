@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Problem } from '../core/types';
 import { AnswerInput } from './inputs';
 import { VisualView } from './visuals';
+import { Burst } from './Burst';
 import { starsFor, type Outcome } from '../engine/adaptive';
 
 export interface ProblemCardProps {
@@ -73,7 +74,8 @@ export function ProblemCard({ problem, badge, onDone, onNext, nextLabel = '다�
       )}
       {msg && status === 'solving' && <div className="callout bad" style={{ marginTop: 14 }} role="status">{msg}</div>}
       {status === 'correct' && !finished && (
-        <div className="callout ok" style={{ marginTop: 14 }} role="status">
+        <div className="callout ok pop" style={{ marginTop: 14, position: 'relative' }} role="status">
+          <Burst />
           <div className="spread"><b>정답이에요!</b><span className="stars" aria-label={`별 ${stars}개`}>{'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</span></div>
           <p className="pre" style={{ margin: '6px 0 0' }}>{problem.explain}</p>
         </div>
