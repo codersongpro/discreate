@@ -28,11 +28,11 @@ export function DegreeExplorer() {
     <div className="grid2">
       <div className="stack">
         <GraphView graph={g} onNode={click} highlight={sel ? [sel] : []} labels={Object.fromEntries(g.nodes.map((n, i) => [n.id, `${n.id}${degs[i]}`]))} />
-        <p className="small muted">점 두 개를 차례로 누르면 선이 생기고, 다시 누르면 지워져요. 점 옆 숫자 = 차수</p>
+        <p className="small muted">점 두 개를 차례로 누르면 선이 생기고, 다시 누르면 지워져요. 점 옆의 숫자는 차수예요.</p>
       </div>
       <div className="stack">
         <table className="data"><thead><tr>{g.nodes.map((n) => <th key={n.id}>{n.id}</th>)}</tr></thead><tbody><tr>{degs.map((d, i) => <td key={i} style={{ background: d % 2 ? '#fdebe6' : undefined }}>{d}</td>)}</tr></tbody></table>
-        <div className="callout idea mono">차수의 합 = <b>{sum}</b><br />선의 수 × 2 = {g.edges.length} × 2 = <b>{g.edges.length * 2}</b><br />홀수 차수 점: {degs.filter((d) => d % 2).length}개</div>
+        <div className="callout idea mono">차수의 합 = <b>{sum}</b><br />선의 수 × 2 = {g.edges.length} × 2 = <b>{g.edges.length * 2}</b><br />차수가 홀수인 점: {degs.filter((d) => d % 2).length}개</div>
         <button className="btn sm ghost" onClick={() => setG({ ...g, edges: [] })}>선 모두 지우기</button>
       </div>
     </div>
@@ -50,7 +50,7 @@ export function BlockExplorer() {
   return (
     <div className="stack">
       <GraphView graph={BASE} blocked={blocked} path={path ?? []} onNode={(id) => id !== 'A' && id !== 'Z' && setBlocked(blocked.includes(id) ? blocked.filter((x) => x !== id) : [...blocked, id])} />
-      <div className={`callout ${path ? 'ok' : 'bad'}`}>{path ? `A에서 Z로 갈 수 있어요: ${path.join(' → ')}` : 'A와 Z가 끊겼어요! 막힌 방 중 어떤 방이 꼭 필요했나요?'}</div>
+      <div className={`callout ${path ? 'ok' : 'bad'}`}>{path ? `A에서 Z로 갈 수 있어요: ${path.join(' → ')}` : 'A와 Z 사이가 끊겼어요! 막은 방 중 어느 방이 꼭 필요했을까요?'}</div>
       <div className="row"><span className="small muted">방을 눌러 막거나 열어 보세요. 막힌 방: {blocked.join(', ') || '없음'}</span><button className="btn sm ghost" onClick={() => setBlocked([])}>모두 열기</button></div>
     </div>
   );
@@ -82,9 +82,9 @@ export function EulerExplorer() {
       <GraphView graph={g} selectedEdges={used} highlight={showOdd ? odd : seq.length ? [seq.at(-1)!] : []} onNode={click} height={300} />
       <div className="row"><span className="mono">{seq.join('→') || '시작점을 누르세요'} · {used.length}/{g.edges.length}</span>
         <button className="btn sm" onClick={() => setSeq(seq.slice(0, -1))}>한 칸 취소</button><button className="btn sm ghost" onClick={() => setSeq([])}>처음부터</button>
-        <label className="row small"><input type="checkbox" checked={showOdd} onChange={(e) => setShowOdd(e.target.checked)} /> 홀수 차수 점 보기</label></div>
+        <label className="row small"><input type="checkbox" checked={showOdd} onChange={(e) => setShowOdd(e.target.checked)} /> 차수가 홀수인 점 보기</label></div>
       {used.length === g.edges.length && <div className="callout ok">성공! 모든 선을 한 번씩 지났어요.</div>}
-      {showOdd && <div className="callout idea">홀수 차수 점 {odd.length}개 ({odd.join(', ') || '없음'}) → {canDrawOneStroke(g) ? '한붓그리기 가능' : '한붓그리기 불가능'}</div>}
+      {showOdd && <div className="callout idea">차수가 홀수인 점 {odd.length}개 ({odd.join(', ') || '없음'}) · {canDrawOneStroke(g) ? '한붓에 그릴 수 있어요' : '한붓에 그릴 수 없어요'}</div>}
     </div>
   );
 }
@@ -104,7 +104,7 @@ export function DijkstraExplorer() {
     const dist = { ...st.dist };
     const ups: string[] = [];
     for (const { to, w } of neighbors(WG, u)) if (!st.done.includes(to) && dist[u] + w < dist[to]) { dist[to] = dist[u] + w; ups.push(`${to}=${dist[to]}`); }
-    setSt({ dist, done: [...st.done, u], log: [...st.log, `${u} 확정 (${st.dist[u]}분)${ups.length ? ` → 이웃 고침: ${ups.join(', ')}` : ''}`] });
+    setSt({ dist, done: [...st.done, u], log: [...st.log, `${u}까지 가장 빠른 시간은 ${st.dist[u]}분이에요.${ups.length ? ` 이웃 값을 고쳤어요: ${ups.join(', ')}` : ''}`] });
   };
   const labels = Object.fromEntries(WG.nodes.map((n) => [n.id, `${n.id}`]));
   return (
@@ -136,7 +136,7 @@ export function ColoringExplorer() {
     <div className="stack">
       <GraphView graph={CG} nodeColors={col} badEdges={bad} onNode={(id) => { const c = col[id]; const n = { ...col }; if (c === undefined) n[id] = 0; else if (c >= 3) delete n[id]; else n[id] = c + 1; setCol(n); }} />
       <div className="row"><span className="chip">사용한 색 {used}가지</span><span className={`chip ${bad.length ? 'coral' : 'teal'}`}>충돌 {bad.length}개</span><button className="btn sm ghost" onClick={() => setCol({})}>지우기</button></div>
-      {all && !bad.length && <div className="callout ok">완성! {used}가지 색을 썼어요. {used > chi ? `더 줄일 수 있을까요? (최소는 ${chi}가지)` : '이게 최소예요. 삼각형을 찾아보면 왜 더 줄일 수 없는지 알 수 있어요.'}</div>}
+      {all && !bad.length && <div className="callout ok">완성! {used}가지 색을 썼어요. {used > chi ? `더 줄일 수 있을까요? (${chi}가지면 충분해요)` : '이보다 적은 색으로는 칠할 수 없어요. 삼각형을 찾아보면 이유를 알 수 있어요.'}</div>}
     </div>
   );
 }
@@ -148,9 +148,9 @@ export function TreeExplorer() {
     <div className="grid2">
       <div className="stack"><GraphView graph={g} onNode={click} highlight={sel ? [sel] : []} /><p className="small muted">점 두 개를 차례로 눌러 선을 그리거나 지우세요.</p></div>
       <div className="stack">
-        <div className="row"><span className={`chip ${conn ? 'teal' : 'coral'}`}>{conn ? '모두 연결됨' : '끊긴 곳 있음'}</span><span className={`chip ${cyc ? 'coral' : 'teal'}`}>{cyc ? '고리 있음' : '고리 없음'}</span></div>
+        <div className="row"><span className={`chip ${conn ? 'teal' : 'coral'}`}>{conn ? '모두 이어짐' : '끊긴 곳 있음'}</span><span className={`chip ${cyc ? 'coral' : 'teal'}`}>{cyc ? '고리 있음' : '고리 없음'}</span></div>
         <div className="callout mono">점 {g.nodes.length}개 · 선 {g.edges.length}개</div>
-        {conn && !cyc && <div className="callout ok"><b>나무(트리)예요!</b> 선의 수 = 점의 수 − 1 = {g.nodes.length - 1}</div>}
+        {conn && !cyc && <div className="callout ok"><b>나무(트리)예요!</b> 선의 수는 점의 수보다 1 작은 {g.nodes.length - 1}개예요.</div>}
         <button className="btn sm ghost" onClick={() => setG({ ...g, edges: [] })}>선 모두 지우기</button>
       </div>
     </div>
@@ -173,7 +173,7 @@ export function MstExplorer() {
     for (const i of order) {
       const e = MG.edges[i];
       const sub: Graph = { ...MG, edges: sel.map((k) => MG.edges[k]) };
-      if (bfsPath(sub, e.a, e.b)) { setLog((l) => [...l, `${e.a}-${e.b}(${e.w}) 건너뜀: 이미 이어져 있어 고리가 생겨요`]); continue; }
+      if (bfsPath(sub, e.a, e.b)) { setLog((l) => [...l, `${e.a}-${e.b}(${e.w}) 건너뛰기: 이미 이어져 있어서 고리가 생겨요`]); continue; }
       setSel([...sel, i]); setLog((l) => [...l, `${e.a}-${e.b}(${e.w}) 선택`]);
       return;
     }
@@ -182,12 +182,12 @@ export function MstExplorer() {
     <div className="grid2">
       <div className="stack">
         <GraphView graph={MG} weights selectedEdges={sel} onEdge={(i) => setSel(sel.includes(i) ? sel.filter((x) => x !== i) : [...sel, i])} />
-        <div className="row"><span className="chip amber">비용 {cost}</span><span className={`chip ${conn ? 'teal' : 'coral'}`}>{conn ? '모두 연결' : '끊김'}</span><span className="chip">길 {sel.length}개</span></div>
+        <div className="row"><span className="chip amber">비용 {cost}</span><span className={`chip ${conn ? 'teal' : 'coral'}`}>{conn ? '모두 이어짐' : '끊김'}</span><span className="chip">길 {sel.length}개</span></div>
       </div>
       <div className="stack">
         <div className="row"><button className="btn primary sm" onClick={kruskal} disabled={sel.length >= MG.nodes.length - 1 && conn}>크러스컬 한 단계</button><button className="btn sm ghost" onClick={() => { setSel([]); setLog([]); }}>처음부터</button></div>
         <ol className="small" style={{ paddingLeft: 18, margin: 0 }}>{log.map((l, i) => <li key={i}>{l}</li>)}</ol>
-        {conn && <div className={`callout ${cost === best.weight ? 'ok' : 'hint'}`}>{cost === best.weight ? `최소 비용 ${best.weight} 달성!` : `연결 완료. 비용 ${cost} — 최소는 ${best.weight}이에요.`}</div>}
+        {conn && <div className={`callout ${cost === best.weight ? 'ok' : 'hint'}`}>{cost === best.weight ? `가장 적은 비용 ${best.weight}으로 이었어요!` : `모두 이었어요. 지금 비용은 ${cost}이고, ${best.weight}까지 줄일 수 있어요.`}</div>}
       </div>
     </div>
   );

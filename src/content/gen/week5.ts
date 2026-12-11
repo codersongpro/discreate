@@ -18,7 +18,7 @@ export const day25: Generator = (level, rng) => {
     return {
       title: '로봇 조립 순서',
       story: `규칙: ${rng.shuffle(rels).map(([a, b]) => `"${a}" 다음에 "${b}"`).join(', ')}.`,
-      prompt: '규칙을 모두 지키는 작업 순서를 만드세요 (먼저 할 일부터).',
+      prompt: '규칙을 모두 지키도록 작업 순서를 정하세요. 먼저 할 일부터 놓으면 돼요.',
       input: { kind: 'order', items: items.map((x) => ({ id: x, label: x })) },
       check: (a) => {
         const o = Array.isArray(a) ? (a as string[]) : [];
@@ -27,8 +27,8 @@ export const day25: Generator = (level, rng) => {
         return broken.length === 0 ? ok() : no(`"${broken[0][0]}"${pp(String(broken[0][0]), '을')} "${broken[0][1]}"보다 먼저 해야 해요.`);
       },
       answer: sol,
-      explain: `앞선 일이 없는 작업부터 하나씩 꺼내면(위상 정렬) 올바른 순서가 나와요. 정답은 여러 가지일 수 있어요. 예: ${sol.join(' → ')}`,
-      hints: ['먼저 해야 할 일이 하나도 없는 작업을 찾아요.', '그 작업을 놓고, 그걸 기다리던 작업 중 이제 할 수 있는 것을 찾아요.', `첫 작업은 "${sol[0]}" 또는 그와 같이 기다림이 없는 작업이에요.`],
+      explain: `기다릴 일이 없는 작업부터 하나씩 꺼내면 올바른 순서가 나와요(위상 정렬). 정답은 여러 가지일 수 있어요.\n예: ${sol.join(' → ')}`,
+      hints: ['먼저 끝내야 할 일이 없는 작업을 찾아보세요.', '그 작업을 놓은 뒤, 그 작업을 기다리던 일 중 이제 할 수 있는 것을 찾아요.', `"${sol[0]}"처럼 기다릴 일이 없는 작업으로 시작하면 돼요.`],
     };
   }
   const n = level === 1 ? 3 : level === 2 ? 4 : level === 3 ? 5 : 4;
@@ -55,37 +55,37 @@ export const day25: Generator = (level, rng) => {
     return {
       title: '가장 무거운 광석',
       story,
-      prompt: `비교 결과: ${shown.join(', ')}. 가장 무거운 광석은?`,
+      prompt: `비교 결과: ${shown.join(', ')}\n가장 무거운 광석은 무엇일까요?`,
       input: { kind: 'choice', options },
       check: choiceCheck(ids),
       answer: ids,
-      explain: `${truth.join(' > ')}. 무게 비교는 이어서 생각할 수 있어요(추이성).`,
-      hints: ['어느 광석에게도 지지 않은 광석을 찾아요.', '비교를 한 줄로 이어 보세요.', `${truth[0]}보다 무거운 광석은 없어요.`],
+      explain: `${truth.join(' > ')}\nA가 B보다 무겁고 B가 C보다 무거우면 A가 C보다 무거워요. 이렇게 비교를 이어서 생각할 수 있어요(추이성).`,
+      hints: ['한 번도 가볍다고 나오지 않은 광석을 찾아보세요.', '비교 결과를 한 줄로 이어 보세요.', `${truth[0]}보다 무거운 광석은 없어요.`],
     };
   }
   if (level <= 3) {
     return {
       title: '무게 순서 세우기',
       story,
-      prompt: `비교 결과: ${shown.join(', ')}. 무거운 것부터 차례로 놓으세요.`,
+      prompt: `비교 결과: ${shown.join(', ')}\n무거운 것부터 차례로 놓으세요.`,
       input: { kind: 'order', items: rng.shuffle(stones).map((s) => ({ id: s, label: s })) },
       check: (a) => (isLinearExtension(Array.isArray(a) ? (a as string[]) : [], stones, rels) ? ok() : no('비교 결과와 맞지 않는 곳이 있어요.')),
       answer: truth,
-      explain: `${truth.join(' > ')}. 비교 결과를 화살표로 이어 그리면 한 줄로 늘어서요.`,
-      hints: ['가장 무거운 것(아무에게도 지지 않은 것)을 먼저 찾아요.', '그것을 빼고 남은 것 중에서 다시 찾아요.', `맨 앞은 ${truth[0]}.`],
+      explain: `${truth.join(' > ')}\n비교 결과를 화살표로 이어 그리면 한 줄로 늘어서요.`,
+      hints: ['가장 무거운 것부터 찾아보세요. 한 번도 가볍다고 나오지 않은 광석이에요.', '그 광석을 빼고 남은 것 중에서 다시 찾아요.', `맨 앞은 ${truth[0]}예요.`],
     };
   }
   const cnt = linearExtensions(stones, rels).length;
   const tops = maximal(stones, rels);
   return {
-    title: '가능한 순서의 수',
+    title: '나올 수 있는 순서 세기',
     story,
-    prompt: `광석 ${n}개(${stones.join(', ')})의 비교 결과는 ${shown.join(', ')}뿐이에요. 무게 순서로 가능한 것은 모두 몇 가지일까요? (무게는 모두 달라요)`,
+    prompt: `광석 ${n}개(${stones.join(', ')})의 비교 결과는 ${shown.join(', ')}뿐이에요. 무게 순서로 나올 수 있는 것은 모두 몇 가지일까요? 광석의 무게는 모두 달라요.`,
     input: { kind: 'number', unit: '가지' },
     check: numberCheck(cnt),
     answer: cnt,
-    explain: `비교 결과를 지키는 순서를 모두 세면 ${cnt}가지예요. 정보가 부족하면 여러 순서가 가능하고, 가장 무거운 후보는 ${tops.join(', ')}예요.`,
-    hints: ['전체 순서(4개면 24가지) 중 조건을 지키는 것만 세요.', '비교 하나가 있으면 가능한 순서가 절반으로 줄어요 (겹치지 않을 때).', '조건에 나오지 않는 광석은 어디에나 들어갈 수 있어요.'],
+    explain: `비교 결과를 지키는 순서를 모두 세면 ${cnt}가지예요. 알려 준 비교가 적으면 순서가 여러 가지 나올 수 있어요. 가장 무거울 수 있는 광석은 ${tops.join(', ')}예요.`,
+    hints: ['모든 순서(4개면 24가지) 중 조건을 지키는 것만 세어 보세요.', '비교가 하나 있으면 나올 수 있는 순서가 절반으로 줄어요. 비교끼리 겹치지 않을 때 그래요.', '조건에 나오지 않는 광석은 어디에나 들어갈 수 있어요.'],
   };
 };
 
@@ -107,8 +107,8 @@ export const day26: Generator = (level, rng) => {
     if (placementSolutions(symbols, rows, cols, rest, 2).length === 1) clues.splice(clues.indexOf(c), 1);
   }
   return {
-    title: '키 배치 복원',
-    story: '연구실 조종판의 버튼을 청소하려고 모두 뽑았어요. 기억나는 것은 붙어 있던 버튼 쌍뿐이에요. 가로 쌍은 왼쪽→오른쪽, 세로 쌍은 위→아래 순서로 붙어 있었어요.',
+    title: '버튼 자리 되찾기',
+    story: '연구실 조종판의 버튼을 청소하려고 모두 뽑았어요. 기억나는 것은 나란히 붙어 있던 버튼 두 개씩뿐이에요. 가로로 적은 것은 왼쪽에서 오른쪽, 세로로 적은 것은 위에서 아래 순서예요.',
     prompt: `버튼을 ${rows}줄 × ${cols}칸 판에 원래대로 놓으세요.`,
     visual: { kind: 'clues', clues },
     input: { kind: 'place', rows, cols, symbols },
@@ -119,8 +119,8 @@ export const day26: Generator = (level, rng) => {
       return broken.length === 0 ? ok() : no(`지켜지지 않은 기억이 ${broken.length}개 있어요.`);
     },
     answer: grid,
-    explain: `단서를 모두 만족하는 배치는 하나뿐이에요:\n${Array.from({ length: rows }, (_, r) => grid.slice(r * cols, r * cols + cols).join(' ')).join('\n')}`,
-    hints: ['단서들을 이어 붙여 더 긴 줄을 만들어 보세요.', rows > 1 ? '세로 단서는 위·아래 줄의 같은 칸에 놓여요.' : '어느 버튼이 맨 왼쪽일 수 있을지 생각해 봐요 — 왼쪽에 붙은 게 없는 버튼!', `왼쪽 위 칸은 ${grid[0]}예요.`],
+    explain: `단서를 모두 지키는 배치는 하나뿐이에요.\n${Array.from({ length: rows }, (_, r) => grid.slice(r * cols, r * cols + cols).join(' ')).join('\n')}`,
+    hints: ['단서를 이어 붙여 더 긴 줄을 만들어 보세요.', rows > 1 ? '세로 단서의 두 버튼은 위아래 줄의 같은 칸에 놓여요.' : '왼쪽에 붙은 버튼이 없는 버튼이 맨 왼쪽이에요.', `왼쪽 위 칸은 ${grid[0]}예요.`],
   };
 };
 
@@ -158,29 +158,29 @@ export const day27: Generator = (level, rng) => {
     const { options, ids } = fixedChoices(m.states, [end]);
     return {
       title: level === 1 ? '회전문 기계' : '로봇의 상태',
-      story: '상태 기계는 지금 "상태"와 들어온 "입력"만 보고 다음 상태로 옮겨 가요. 화살표를 따라가세요.',
-      prompt: `처음 상태는 "${m.start}". 입력이 ${input.map((x) => `[${x}]`).join(' ')} 순서로 들어오면 마지막 상태는?`,
+      story: '상태 기계는 지금 상태와 방금 들어온 입력만 보고 다음 상태로 옮겨 가요. 화살표를 따라가 보세요.',
+      prompt: `처음 상태는 "${m.start}". 입력이 ${input.map((x) => `[${x}]`).join(' ')} 순서로 들어오면 마지막 상태는 무엇일까요?`,
       visual: { kind: 'machine', machine: m },
       input: { kind: 'choice', options },
-      check: choiceCheck(ids, () => '입력을 하나씩 따라가며 지금 상태를 적어 보세요.'),
+      check: choiceCheck(ids, () => '입력을 하나씩 따라가면서 지금 상태를 적어 보세요.'),
       answer: ids,
-      explain: `상태 변화: ${tr.join(' → ')}.`,
-      hints: ['손가락을 처음 상태에 두고 입력 하나마다 화살표를 따라 옮겨요.', '지금 상태에서 나가는 화살표 중 입력과 이름이 같은 것을 고르세요.', `두 번째 입력 후 상태는 "${tr[2]}".`],
+      explain: `상태 변화: ${tr.join(' → ')}`,
+      hints: ['손가락을 처음 상태에 두고, 입력이 들어올 때마다 화살표를 따라 옮겨요.', '지금 상태에서 나가는 화살표 중 입력과 이름이 같은 것을 따라가요.', `두 번째 입력이 들어오면 "${tr[2]}" 상태가 돼요.`],
     };
   }
   const m = randomMachine(rng, level === 5 ? 4 : 3);
   if (level === 4) {
     const n = allStrings(['a', 'b'], 3).filter((s) => s.length === 3 && accepts(m, s)).length;
     return {
-      title: '받아들이는 입력 세기',
-      story: '이중 원으로 표시된 상태에서 끝나면 그 입력을 "받아들인다"고 해요.',
-      prompt: 'a와 b로 만든 길이 3인 입력(8가지) 중 이 기계가 받아들이는 것은 몇 개일까요?',
+      title: '통과하는 입력 세기',
+      story: '이중 원 상태에서 끝나면 그 입력을 "받아들인다"고 해요.',
+      prompt: 'a와 b로 만든 세 글자 입력은 8가지예요. 이 중 이 기계가 받아들이는 것은 몇 개일까요?',
       visual: { kind: 'machine', machine: m },
       input: { kind: 'number', unit: '개' },
       check: numberCheck(n),
       answer: n,
-      explain: `8가지(aaa, aab, …, bbb)를 모두 따라가면 ${n}개가 받아들임 상태에서 끝나요.`,
-      hints: ['8가지 입력을 빠짐없이 적어요.', '앞부분이 같은 입력은 같은 상태까지 함께 따라갈 수 있어요(나무 모양으로!).', '이중 원에서 끝나는 것만 세요.'],
+      explain: `aaa, aab, …, bbb의 8가지를 모두 따라가 보면 ${n}개가 이중 원에서 끝나요.`,
+      hints: ['8가지 입력을 빠짐없이 적어 보세요.', '앞부분이 같은 입력은 거기까지 한 번만 따라가도 돼요. 나무 모양으로 그려 보세요.', '이중 원에서 끝나는 것만 세요.'],
     };
   }
   const pool = rng.shuffle(allStrings(['a', 'b'], 4).filter((s) => s.length >= 2));
@@ -190,15 +190,15 @@ export const day27: Generator = (level, rng) => {
   const labels = picks.map(str);
   const { options, ids } = fixedChoices(labels, picks.filter((s) => accepts(m, s)).map(str));
   return {
-    title: '받아들여지는 입력',
-    story: '이중 원으로 표시된 상태에서 끝나면 그 입력을 "받아들인다"고 해요. 시작은 q0.',
+    title: '통과하는 입력 고르기',
+    story: '이중 원 상태에서 끝나면 그 입력을 "받아들인다"고 해요. 시작 상태는 q0예요.',
     prompt: '이 기계가 받아들이는 입력을 모두 고르세요.',
     visual: { kind: 'machine', machine: m },
     input: { kind: 'choice', options, multi: true },
     check: choiceCheck(ids, () => '입력마다 끝 상태를 적어 보세요.'),
     answer: ids,
     explain: picks.map((s) => `${str(s)}: ${run(m, s).join('→')} ${accepts(m, s) ? '✓' : '✗'}`).join(' / '),
-    hints: ['입력마다 q0에서 시작해요.', '끝난 상태가 이중 원인지 확인해요.', `${labels[0]}${pp(String(labels[0]), '은')} ${finalState(m, picks[0])}에서 끝나요.`],
+    hints: ['입력마다 q0에서 시작해요.', '끝난 상태가 이중 원인지 확인해 보세요.', `${labels[0]}${pp(String(labels[0]), '은')} ${finalState(m, picks[0])}에서 끝나요.`],
   };
 };
 
@@ -226,15 +226,15 @@ export const day28: Generator = (level, rng) => {
     const others = LANGS.filter((x) => x !== L).map((x) => x.desc);
     const { options, ids } = makeChoices(rng, [L.desc], rng.sample(others, 3));
     return {
-      title: '이 기계는 무엇을 할까',
-      story: '이중 원이 받아들임 상태예요.',
-      prompt: '이 기계가 받아들이는 입력을 가장 잘 설명한 것은?',
+      title: '이 기계가 하는 일',
+      story: '이중 원 상태에서 끝나면 입력을 받아들여요.',
+      prompt: '이 기계가 받아들이는 입력을 가장 잘 설명한 것은 무엇일까요?',
       visual: { kind: 'machine', machine: L.m },
       input: { kind: 'choice', options },
       check: choiceCheck(ids, () => '짧은 입력 몇 개(a, b, ab, aa…)를 직접 넣어 보세요.'),
       answer: ids,
-      explain: `상태 이름이 "기억하는 것"을 나타내요. 이 기계는 ${L.desc}만 받아들여요.`,
-      hints: ['빈 입력, a, b, aa, ab, ba, bb를 넣어 받아들이는지 표를 만들어 보세요.', '각 상태가 무엇을 "기억"하는지 이름을 붙여 보세요.', '선택지마다 반례가 되는 짧은 입력을 찾아요.'],
+      explain: `상태 이름은 기계가 지금까지 무엇을 기억하는지 알려 줘요. 이 기계는 ${L.desc}만 받아들여요.`,
+      hints: ['빈 입력, a, b, aa, ab, ba, bb를 넣어 보고, 받아들이는지 표로 정리해 보세요.', '상태마다 무엇을 기억하는지 이름을 붙여 보세요.', '선택지마다 그 설명과 어긋나는 짧은 입력을 찾아보세요.'],
     };
   }
   const L = level <= 2 ? rng.pick(LANGS.slice(0, 2)) : rng.pick(LANGS.slice(2));
@@ -252,15 +252,15 @@ export const day28: Generator = (level, rng) => {
     const wrong = combos.filter((c) => c !== good[0]).map(lab);
     const { options, ids } = makeChoices(rng, [lab(good[0])], rng.sample(wrong, Math.min(3, wrong.length)));
     return {
-      title: '빠진 화살표 채우기',
-      story: `이 기계는 "${L.desc}"${pp(String(L.desc), '을')} 받아들이도록 설계 중이에요. 화살표 ${holes}개의 도착 상태가 지워졌어요.`,
-      prompt: '빠진 화살표가 어느 상태로 가야 할까요?',
+      title: '지워진 화살표 채우기',
+      story: `이 기계는 "${L.desc}"${pp(String(L.desc), '을')} 받아들이도록 만드는 중이에요. 그런데 화살표 ${holes}개가 어디로 가는지 지워졌어요.`,
+      prompt: '지워진 화살표는 어느 상태로 가야 할까요?',
       visual: { kind: 'machine', machine: shown },
       input: { kind: 'choice', options },
-      check: choiceCheck(ids, () => '그렇게 채우면 잘못 판정하는 짧은 입력이 있어요. 찾아보세요!'),
+      check: choiceCheck(ids, () => '그렇게 채우면 잘못 판정하는 짧은 입력이 있어요. 찾아보세요.'),
       answer: ids,
-      explain: `${lab(good[0])}일 때만 길이 6 이하 모든 입력에서 "${L.desc}"${pp(String(L.desc), '을')} 정확히 판정해요. 상태마다 "지금까지 무엇을 기억하고 있는지" 생각하면 쉬워요.`,
-      hints: ['각 상태가 무엇을 기억하는지 말로 설명해 보세요.', `빈 화살표의 출발 상태에서 그 입력을 받으면, 기억해야 할 내용이 어떻게 바뀌나요?`, '후보마다 짧은 입력으로 시험해 보세요.'],
+      explain: `${lab(good[0])}일 때만 길이 6 이하 모든 입력에서 "${L.desc}"${pp(String(L.desc), '을')} 정확히 가려내요. 상태마다 지금까지 무엇을 기억하는지 생각하면 쉬워요.`,
+      hints: ['상태마다 무엇을 기억하는지 말로 설명해 보세요.', '지워진 화살표가 출발하는 상태에서 그 입력을 받으면 기억할 내용이 어떻게 바뀌나요?', '후보마다 짧은 입력을 넣어 시험해 보세요.'],
     };
   }
   return day28(level, rng);
@@ -294,17 +294,17 @@ export const day29: Generator = (level, rng) => {
     const res = simulate(ops, kind)!;
     return {
       title: kind === 'stack' ? '상자 쌓기 (스택)' : '줄 서기 (큐)',
-      story: kind === 'stack' ? '좁은 통에 상자를 쌓아요. 꺼낼 때는 맨 위 상자만 꺼낼 수 있어요 (나중에 넣은 것이 먼저 나와요).' : '터널에 줄을 서요. 뺄 때는 가장 먼저 들어간 것부터 나와요.',
-      prompt: '아래 명령을 차례로 실행하면 나오는 순서는? 나온 순서대로 놓으세요.',
+      story: kind === 'stack' ? '좁은 통에 상자를 쌓아요. 꺼낼 때는 맨 위 상자만 꺼낼 수 있어서, 나중에 넣은 것이 먼저 나와요.' : '터널에 줄을 서요. 뺄 때는 가장 먼저 들어간 것부터 나와요.',
+      prompt: '아래 명령을 차례로 해 보세요. 나온 순서대로 놓으면 돼요.',
       visual: { kind: 'ops', ops: opsText(ops, kind) },
       input: { kind: 'order', items: rng.shuffle(items).map((x) => ({ id: x, label: x })) },
       check: (a) => {
         const o = Array.isArray(a) ? (a as string[]) : [];
-        return o.join() === res.out.join() ? ok() : no('명령을 하나씩 실행하며 통 안의 모습을 그려 보세요.');
+        return o.join() === res.out.join() ? ok() : no('명령을 하나씩 하면서 통 안의 모습을 그려 보세요.');
       },
       answer: res.out,
-      explain: `나오는 순서: ${res.out.join(' ')}. ${kind === 'stack' ? '스택은 "나중에 들어간 것이 먼저(LIFO)"' : '큐는 "먼저 들어간 것이 먼저(FIFO)"'}예요.`,
-      hints: ['명령마다 통 안의 상태를 적어 가요.', kind === 'stack' ? '꺼낼 때는 가장 최근에 넣은 상자예요.' : '뺄 때는 가장 오래 기다린 것이에요.', `첫 번째로 나오는 것은 ${res.out[0]}.`],
+      explain: `나오는 순서: ${res.out.join(' ')}\n${kind === 'stack' ? '스택에서는 나중에 들어간 것이 먼저 나와요(LIFO).' : '큐에서는 먼저 들어간 것이 먼저 나와요(FIFO).'}`,
+      hints: ['명령마다 통 안의 모습을 적어 보세요.', kind === 'stack' ? '꺼낼 때는 가장 최근에 넣은 상자가 나와요.' : '뺄 때는 가장 오래 기다린 것이 나와요.', `맨 처음 나오는 것은 ${res.out[0]}예요.`],
     };
   }
   const n = level === 4 ? 4 : 5;
@@ -312,7 +312,7 @@ export const day29: Generator = (level, rng) => {
   const pool = rng.shuffle(Array.from(new Set(Array.from({ length: 60 }, () => rng.shuffle(input).join('')))));
   const possible = pool.filter((p) => stackCanProduce(input, p.split('')));
   const impossible = pool.filter((p) => !stackCanProduce(input, p.split('')));
-  const story = `기차 칸 ${input.join(', ')}${pp(String(input.join(', ')), '이')} 이 순서로 들어와요. 막다른 대피선(스택)에 칸을 넣었다가 꺼내 내보낼 수 있어요. 들어온 순서대로 넣어야 하지만, 언제 꺼낼지는 마음대로 정할 수 있어요.`;
+  const story = `기차 칸 ${input.join(', ')}${pp(String(input.join(', ')), '이')} 이 순서로 들어와요. 칸은 막다른 대피선(스택)에 넣었다가 꺼내서 내보내요. 넣는 순서는 들어온 순서 그대로지만, 언제 꺼낼지는 마음대로 정할 수 있어요.`;
   if (level === 4) {
     if (impossible.length < 1 || possible.length < 3) return day29(level, rng);
     const bad = impossible[0];
@@ -320,26 +320,26 @@ export const day29: Generator = (level, rng) => {
     return {
       title: '만들 수 없는 순서',
       story,
-      prompt: '나가는 순서로 만들 수 없는 것은?',
+      prompt: '나가는 순서로 만들 수 없는 것은 무엇일까요?',
       input: { kind: 'choice', options },
-      check: choiceCheck(ids, () => '그 순서는 실제로 만들 수 있어요. 넣기/꺼내기를 직접 해 보세요.'),
+      check: choiceCheck(ids, () => '그 순서는 만들 수 있어요. 넣기와 꺼내기를 직접 해 보세요.'),
       answer: ids,
-      explain: `${bad}: 어떤 칸을 꺼내려면 그 위에 쌓인 칸을 먼저 꺼내야 해서 순서가 맞지 않아요.`,
-      hints: ['선택지마다 직접 넣기/꺼내기를 해 보세요.', '큰 번호가 먼저 나가면, 그보다 작은 번호들은 대피선 안에서 거꾸로 쌓여 있어요.', '"3 … 1 … 2"처럼 쌓인 순서를 거스르는 부분을 찾아요.'],
+      explain: `${bad}\n어떤 칸을 꺼내려면 그 위에 쌓인 칸부터 꺼내야 해요. 그래서 이 순서는 만들 수 없어요.`,
+      hints: ['선택지마다 넣기와 꺼내기를 직접 해 보세요.', '큰 번호가 먼저 나가면 그보다 작은 번호들은 대피선 안에 거꾸로 쌓여 있어요.', '"3 … 1 … 2"처럼 쌓인 순서를 거스르는 부분을 찾아보세요.'],
     };
   }
   const opts = rng.shuffle([...possible.slice(0, 3), ...impossible.slice(0, 2)]);
   if (opts.length < 5) return day29(level, rng);
   const { options, ids } = fixedChoices(opts, opts.filter((p) => possible.includes(p)));
   return {
-    title: '가능한 순서 모두',
+    title: '만들 수 있는 순서 모두',
     story,
     prompt: '나가는 순서로 만들 수 있는 것을 모두 고르세요.',
     input: { kind: 'choice', options, multi: true },
     check: choiceCheck(ids),
     answer: ids,
-    explain: opts.map((p) => `${p}: ${possible.includes(p) ? '가능' : '불가능'}`).join(', '),
-    hints: ['나가야 할 칸이 대피선 맨 위에 있거나 아직 안 들어왔으면 가능해요.', '대피선 안쪽에 묻힌 칸을 먼저 내보내야 하면 불가능해요.', '선택지마다 한 칸씩 시뮬레이션해 보세요.'],
+    explain: opts.map((p) => `${p}: ${possible.includes(p) ? '만들 수 있음' : '만들 수 없음'}`).join('\n'),
+    hints: ['나갈 칸이 대피선 맨 위에 있거나 아직 안 들어왔으면 내보낼 수 있어요.', '대피선 안쪽에 깔린 칸을 먼저 내보내야 하면 만들 수 없어요.', '선택지마다 한 칸씩 직접 움직여 보세요.'],
   };
 };
 

@@ -40,7 +40,7 @@ export function SetSortExplorer() {
         {op !== 'none' && <ValSelect label="성질 2" value={b} onChange={setB} />}
         <label className="row small" style={{ minHeight: 44 }}><input type="checkbox" checked={neg} onChange={(e) => setNeg(e.target.checked)} /> 전체를 "아닌 것"으로</label>
       </div>
-      <div className="callout idea">규칙: <b>{rule.label}</b> → 집합의 원소 <b data-testid="set-count">{inside.length}</b>개 / 전체 18개</div>
+      <div className="callout idea">규칙: <b>{rule.label}</b> · 집합의 원소 <b data-testid="set-count">{inside.length}</b>개 / 전체 18개</div>
       <div className="grid2">
         <div className="viz-wrap" style={{ border: '2px dashed var(--teal)' }}><div className="eyebrow">집합 안</div><div className="row">{inside.map((t, i) => <TokenSvg key={i} token={t} size={38} />)}</div></div>
         <div className="viz-wrap"><div className="eyebrow">집합 밖</div><div className="row">{outside.map((t, i) => <TokenSvg key={i} token={t} size={38} />)}</div></div>
@@ -81,7 +81,7 @@ export function SubsetsExplorer() {
   return (
     <div className="stack">
       <div className="row"><span>원소 수</span>{[1, 2, 3, 4, 5].map((k) => <button key={k} className={`btn sm ${k === n ? 'primary' : ''}`} onClick={() => change(k)}>{k}</button>)}</div>
-      <p>집합 {'{'} {items.join(' ')} {'}'}의 부분집합 <b data-testid="subset-count">{all.length}</b>개 <span className="small muted">(<span style={{ background: '#ffe3a3' }}>노란색</span> = 새로 추가된 {items.at(-1)}를 넣은 것)</span></p>
+      <p>집합 {'{'} {items.join(' ')} {'}'}의 부분집합 <b data-testid="subset-count">{all.length}</b>개 <span className="small muted">(<span style={{ background: '#ffe3a3' }}>노란색</span> 은 새로 넣은 {items.at(-1)}{pp(items.at(-1) ?? '', '이')} 들어간 부분집합)</span></p>
       <div className="row" style={{ maxHeight: 220, overflow: 'auto' }}>
         {all.map((s, i) => <span key={i} className="chip" style={{ background: s.includes(items.at(-1)!) ? '#ffe3a3' : undefined, fontSize: 15 }}>{'{'}{s.join('') || ' '}{'}'}</span>)}
       </div>
@@ -163,7 +163,7 @@ export function TruthExplorer() {
       </div>
       <table className="data"><thead><tr><th>A</th><th>B</th><th>식 1</th><th>식 2</th></tr></thead>
         <tbody>{rows.map((r, k) => <tr key={k} className={c1[k] !== c2[k] ? 'hl' : ''}><td>{r.A ? '참' : '거짓'}</td><td>{r.B ? '참' : '거짓'}</td><td>{c1[k] ? '참' : '거짓'}</td><td>{c2[k] ? '참' : '거짓'}</td></tr>)}</tbody></table>
-      <div className={`callout ${same ? 'ok' : ''}`}>{same ? '네 줄이 모두 같아요 → 두 식은 논리적으로 같아요!' : `노란 줄에서 결과가 달라요 → 다른 식이에요.`}</div>
+      <div className={`callout ${same ? 'ok' : ''}`}>{same ? '네 줄이 모두 같아요. 두 식은 논리적으로 같아요!' : '노란 줄에서 결과가 달라요. 두 식은 서로 다른 식이에요.'}</div>
     </div>
   );
 }
@@ -174,7 +174,7 @@ export function ImplicationExplorer() {
   const [ans, setAns] = useState<(boolean | null)[]>([null, null, null, null]);
   return (
     <div className="stack">
-      <div className="callout idea">약속: <b>"비가 오면, 우산을 쓴다."</b> — 각 날에 약속을 지켰나요?</div>
+      <div className="callout idea">약속: <b>"비가 오면 우산을 쓴다."</b> 날마다 약속을 지켰는지 골라 보세요.</div>
       {cases.map((c, i) => (
         <div key={i} className="assign-item">
           <span className="label">{i + 1}일째: {c[0]}, {c[1]}</span>
@@ -203,7 +203,7 @@ export function KnightsExplorer() {
           <span className={`chip ${consistent[i] ? 'teal' : 'coral'}`}>{claimTrue(c, kn) ? '말이 참' : '말이 거짓'} · {consistent[i] ? '성격과 맞음' : '모순!'}</span>
         </div>
       ))}
-      <div className={`callout ${all ? 'ok' : ''}`}>{all ? `모순 없는 배정을 찾았어요! 이런 배정은 모두 ${sols.length}가지뿐이에요.` : '모순(✗)이 있는 주민이 있어요. 그 사람의 성격을 바꿔 보거나, 처음 가정을 바꿔 보세요.'}</div>
+      <div className={`callout ${all ? 'ok' : ''}`}>{all ? `모순 없는 답을 찾았어요! 이런 답은 모두 ${sols.length}가지뿐이에요.` : '모순(✗)이 있는 주민이 있어요. 그 사람의 성격을 바꿔 보거나, 처음 가정을 바꿔 보세요.'}</div>
     </div>
   );
 }

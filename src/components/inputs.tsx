@@ -1,5 +1,6 @@
 /* 답 입력 컴포넌트 — 모든 입력은 마우스·터치 모두 '누르기'만으로 조작 (드래그 불필요) */
 import { useState } from 'react';
+import { pp } from '../core/korean';
 import type { InputSpec } from '../core/types';
 import { GraphView, BitCards, TokenSvg } from './visuals';
 import { VisualView } from './visuals';
@@ -15,7 +16,7 @@ export function ChoiceInput({ spec, value, onChange, disabled, correctIds }: Inp
   const hasVisual = spec.options.some((o) => o.visual);
   return (
     <div>
-      {spec.multi && <p className="small muted">✔ 알맞은 것을 모두 고르세요 (여러 개 가능)</p>}
+      {spec.multi && <p className="small muted">✔ 알맞은 것을 모두 고르세요. 여러 개를 골라도 돼요.</p>}
       <div className="choices" style={hasVisual ? { gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' } : undefined}>
         {spec.options.map((o) => (
           <button key={o.id} type="button" disabled={disabled} className={`choice ${spec.multi ? 'multi' : ''} ${sel.includes(o.id) ? 'on' : ''} ${correctIds?.includes(o.id) ? 'right' : ''} ${o.visual ? 'with-visual' : ''}`} onClick={() => toggle(o.id)} aria-pressed={sel.includes(o.id)}>
@@ -78,15 +79,15 @@ export function PathInput({ spec, value, onChange, disabled }: InputProps<string
   const click = (id: string) => {
     if (disabled) return;
     setMsg('');
-    if (spec.blocked?.includes(id)) return setMsg(`${id}는 지나갈 수 없어요.`);
+    if (spec.blocked?.includes(id)) return setMsg(`${id}${pp(id, '은')} 지나갈 수 없어요.`);
     if (seq.length === 0) return onChange([id]);
     const last = seq.at(-1)!;
     if (id === last && seq.length > (spec.start ? 1 : 0)) return onChange(seq.slice(0, -1));
-    if (!adjacent(g, last, id)) return setMsg(`${last}와 ${id}는 선으로 이어져 있지 않아요.`);
+    if (!adjacent(g, last, id)) return setMsg(`${last}${pp(last, '과')} ${id}${pp(id, '은')} 선으로 이어져 있지 않아요.`);
     if (spec.mode === 'edges') {
       const free = g.edges.some((e, k) => !usedEdges.has(k) && ((e.a === last && e.b === id) || (e.b === last && e.a === id)));
       if (!free) return setMsg('그 선은 이미 지나갔어요.');
-    } else if (seq.includes(id)) return setMsg('이미 지나온 점이에요. 같은 방을 두 번 지나지 않아요.');
+    } else if (seq.includes(id)) return setMsg('이미 지나온 점이에요. 같은 점은 두 번 지날 수 없어요.');
     onChange([...seq, id]);
   };
   return (
@@ -131,7 +132,7 @@ export function EdgesInput({ spec, value, onChange, disabled }: InputProps<numbe
   return (
     <div className="stack">
       <GraphView graph={spec.graph} weights={spec.weights} selectedEdges={sel} onEdge={disabled ? undefined : (i) => onChange(sel.includes(i) ? sel.filter((x) => x !== i) : [...sel, i])} />
-      <div className="row"><span className="chip teal">고른 길 {sel.length}개</span><span className="chip amber">비용 합계 {cost}</span><span className={`chip ${connected ? 'teal' : 'coral'}`}>{connected ? '모두 연결됨' : '아직 끊긴 곳 있음'}</span></div>
+      <div className="row"><span className="chip teal">고른 길 {sel.length}개</span><span className="chip amber">비용 합계 {cost}</span><span className={`chip ${connected ? 'teal' : 'coral'}`}>{connected ? '모두 이어짐' : '아직 끊긴 곳 있음'}</span></div>
       <p className="small muted">선을 누르면 고르고, 다시 누르면 취소돼요.</p>
     </div>
   );
@@ -219,7 +220,7 @@ export function PlaceInput({ spec, value, onChange, disabled }: InputProps<(stri
           <button type="button" className="btn sm ghost" onClick={() => onChange(Array(spec.rows * spec.cols).fill(null))}>↺ 비우기</button>
         </div>
       )}
-      <p className="small muted">{pick ? `${pick}를 놓을 칸을 누르세요.` : '버튼을 고른 뒤 칸을 누르세요. 채운 칸을 그냥 누르면 비워져요.'}</p>
+      <p className="small muted">{pick ? `${pick}${pp(pick, '을')} 놓을 칸을 누르세요.` : '버튼을 고른 뒤 칸을 누르세요. 채운 칸을 그냥 누르면 비워져요.'}</p>
     </div>
   );
 }

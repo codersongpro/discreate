@@ -43,10 +43,10 @@ export const day1: Generator = (level, rng) => {
       prompt: '상자 안에 들어갈 도형의 규칙은 무엇일까요?',
       visual: { kind: 'tokens', tokens: [...inside.map((t, i) => ({ id: `in${i}`, token: t, label: '안' })), ...outside.map((t, i) => ({ id: `out${i}`, token: t, label: '밖' }))] },
       input: { kind: 'choice', options },
-      check: choiceCheck(ids, () => '그 규칙이라면 상자 안과 밖이 달라지는 도형이 있어요. 하나씩 확인해 봐요.'),
+      check: choiceCheck(ids, () => '그 규칙이면 자리가 바뀌는 도형이 있어요. 하나씩 확인해 보세요.'),
       answer: ids,
-      explain: `규칙은 "${truth.label}"이에요. 상자 안 도형은 모두 이 성질을 가지고, 밖에 있는 도형은 하나도 가지지 않아요.`,
-      hints: ['상자 안 도형들이 모두 가진 공통점을 찾아봐요.', '선택지의 규칙마다 상자 밖 도형에도 맞는 게 있는지 확인해 봐요.', `상자 안 도형: ${inside.map(tokenName).join(', ')}`],
+      explain: `규칙은 "${truth.label}"이에요. 상자 안 도형은 모두 이 규칙에 맞고, 밖에 있는 도형은 하나도 맞지 않아요.`,
+      hints: ['상자 안 도형에 모두 있는 공통점을 찾아보세요.', '선택지의 규칙마다 상자 밖 도형에도 맞는 것이 있는지 확인해 보세요.', `상자 안 도형: ${inside.map(tokenName).join(', ')}`],
     };
   }
   const rule = level <= 2 ? randomAtom(rng) : level === 3 ? twoAttrRule(rng) : rng.chance(0.5) ? or(randomAtom(rng), randomAtom(rng)) : not(randomAtom(rng));
@@ -58,12 +58,12 @@ export const day1: Generator = (level, rng) => {
   return {
     title: '집합으로 묶기',
     story: '실험실 상자에는 규칙에 맞는 도형만 들어갈 수 있어요. 규칙에 맞는 것들의 모임을 "집합"이라고 해요.',
-    prompt: `규칙: "${rule.label}" — 각 도형을 집합 안 또는 밖으로 옮기세요.`,
+    prompt: `규칙: "${rule.label}"\n도형마다 집합 안인지 밖인지 고르세요.`,
     input: { kind: 'assign', items, bins: [{ id: 'in', label: '집합 안' }, { id: 'out', label: '집합 밖' }] },
     check: recordCheck(expected, '도형'),
     answer: expected,
     explain: `"${rule.label}" 집합의 원소는 ${members.join(', ')}이에요.`,
-    hints: ['도형마다 규칙을 소리 내어 확인해 봐요: "이건 규칙에 맞나?"', level >= 3 ? '"그리고"는 두 성질을 모두, "또는"은 하나라도 가져야 해요. "아닌 것"은 그 성질이 없어야 해요.' : '색·모양·크기 중 규칙이 말하는 것 하나만 보면 돼요.', `집합 안에 들어갈 도형은 ${members.length}개예요.`],
+    hints: ['도형마다 "이건 규칙에 맞나?" 하고 소리 내어 물어보세요.', level >= 3 ? '"그리고"는 두 조건에 모두 맞아야 해요. "또는"은 하나만 맞아도 돼요. "아닌 것"은 그 조건에 맞지 않아야 해요.' : '색·모양·크기 중 규칙이 말하는 것 하나만 보면 돼요.', `집합 안에 들어갈 도형은 ${members.length}개예요.`],
   };
 };
 
@@ -87,14 +87,14 @@ export const day2: Generator = (level, rng) => {
     const expected = Object.fromEntries(items.map((it) => [it.id, `${+A.test(it.token)}${+B.test(it.token)}`]));
     return {
       title: '벤 다이어그램에 넣기',
-      story: `두 원이 겹친 그림을 벤 다이어그램이라고 해요. A = ${A.label}, B = ${B.label}.`,
-      prompt: '각 도형이 들어갈 영역을 고르세요.',
+      story: `두 원이 겹친 그림을 벤 다이어그램이라고 해요. 원 A는 ${A.label}의 모임, 원 B는 ${B.label}의 모임이에요.`,
+      prompt: '도형마다 들어갈 칸을 고르세요.',
       visual: { kind: 'venn', sets: [`A: ${A.label}`, `B: ${B.label}`] },
       input: { kind: 'assign', items, bins: Object.entries(REGION_NAME_2).map(([id, label]) => ({ id, label })) },
       check: recordCheck(expected, '도형'),
       answer: expected,
       explain: 'A에도 B에도 맞는 도형은 겹치는 부분(교집합)에, 둘 다 아니면 원 밖에 놓여요.',
-      hints: ['도형마다 두 가지 질문을 해요: A에 맞나? B에 맞나?', '"예, 예"면 가운데, "예, 아니오"면 A만, "아니오, 예"면 B만, "아니오, 아니오"면 밖이에요.', `겹치는 부분에 들어갈 도형은 ${Object.values(expected).filter((v) => v === '11').length}개예요.`],
+      hints: ['도형마다 두 번 물어보세요. A에 맞나? B에 맞나?', '"예, 예"면 가운데, "예, 아니오"면 A만, "아니오, 예"면 B만, "아니오, 아니오"면 밖이에요.', `겹치는 부분에 들어갈 도형은 ${Object.values(expected).filter((v) => v === '11').length}개예요.`],
     };
   }
   if (level <= 4) {
@@ -144,7 +144,7 @@ export const day2: Generator = (level, rng) => {
     input: { kind: 'choice', options },
     check: choiceCheck(ids, () => '그 식이 가리키는 부분을 직접 색칠해 보고 그림과 비교해 보세요.'),
     answer: ids,
-    explain: `"${pick[0]}"이 가리키는 영역이 정확히 색칠된 부분과 같아요. (A∪(B∩C)와 (A∪B)∩C처럼 괄호 위치만 바뀌어도 영역이 달라져요.)`,
+    explain: `정답 식 ${pick[0]}로 칠한 칸이 그림과 똑같아요. 괄호 위치만 바뀌어도 칠해지는 칸이 달라져요. A∪(B∩C)와 (A∪B)∩C를 비교해 보세요.`,
     hints: ['식의 괄호 안부터 영역을 칠해 보세요.', '색칠된 부분이 C 안에 있는지, 밖에도 있는지 먼저 보세요.', `정답 식에는 "${pick[0].includes('C') ? 'C' : 'A'}"가 들어 있어요.`],
   };
 };
@@ -160,12 +160,12 @@ export const day3: Generator = (level, rng) => {
   if (level <= 2) {
     count = all.length;
     prompt = `과일 ${n}가지(${items.join(', ')})가 있어요. 도시락에 넣을 과일을 고르는 방법은 모두 몇 가지일까요? (아무것도 넣지 않는 것도 한 가지 방법이에요.)`;
-    explain = `과일마다 "넣는다/안 넣는다" 두 가지 선택 → 2를 ${n}번 곱해서 ${count}가지예요.`;
+    explain = `과일마다 넣거나 안 넣거나 두 가지예요. 2를 ${n}번 곱하면 ${count}가지예요.`;
   } else if (level === 3) {
     if (rng.chance(0.5)) {
       count = all.filter((s) => s.includes(x)).length;
-      prompt = `과일 ${n}가지(${items.join(', ')}) 중에서 고를 때, ${x}를 반드시 넣는 방법은 몇 가지일까요?`;
-      explain = `${x}는 이미 정해졌으니 나머지 ${n - 1}가지만 넣을지 말지 정하면 돼요 → 2^${n - 1} = ${count}.`;
+      prompt = `과일 ${n}가지(${items.join(', ')}) 중에서 고를 때, ${x}${pp(x, '을')} 꼭 넣는 방법은 몇 가지일까요?`;
+      explain = `${x}${pp(x, '은')} 넣기로 이미 정했어요. 나머지 ${n - 1}가지만 넣을지 말지 정하면 돼요. 2^${n - 1} = ${count}가지예요.`;
     } else {
       count = all.filter((s) => s.length === 2).length;
       prompt = `과일 ${n}가지(${items.join(', ')}) 중에서 정확히 2가지를 고르는 방법은 몇 가지일까요?`;
@@ -173,28 +173,28 @@ export const day3: Generator = (level, rng) => {
     }
   } else if (level === 4) {
     count = all.filter((s) => s.includes(x) && !s.includes(y)).length;
-    prompt = `과일 ${n}가지(${items.join(', ')}) 중에서 고를 때, ${x}는 꼭 넣고 ${y}는 절대 넣지 않는다면 방법은 몇 가지일까요?`;
-    explain = `${x}, ${y}는 정해졌어요. 나머지 ${n - 2}가지만 자유롭게 → 2^${n - 2} = ${count}.`;
+    prompt = `과일 ${n}가지(${items.join(', ')}) 중에서 고를 때, ${x}${pp(x, '은')} 꼭 넣고 ${y}${pp(y, '은')} 절대 넣지 않는다면 방법은 몇 가지일까요?`;
+    explain = `${x}${pp(x, '과')} ${y}${pp(y, '은')} 이미 정해졌어요. 나머지 ${n - 2}가지만 넣을지 말지 정하면 돼요. 2^${n - 2} = ${count}가지예요.`;
   } else {
     const k = rng.int(2, 3);
     if (rng.chance(0.5)) {
       count = all.filter((s) => s.length >= 1).length;
       prompt = `스위치가 ${n}개 달린 실험 장치가 있어요. 스위치마다 켜거나 끌 수 있어요. 적어도 한 개는 켜져 있는 상태는 모두 몇 가지일까요?`;
-      explain = `전체 상태는 2^${n} = ${2 ** n}가지, 모두 꺼진 1가지를 빼면 ${count}가지예요.`;
+      explain = `켜고 끄는 상태는 모두 2^${n} = ${2 ** n}가지예요. 모두 꺼진 1가지를 빼면 ${count}가지예요.`;
     } else {
       count = all.filter((s) => s.length === k).length;
       prompt = `${n}명 중에서 ${k}명을 뽑아 탐사대를 만들려고 해요. 서로 다른 탐사대는 몇 가지일까요?`;
-      explain = `${n}개에서 ${k}개를 고르는 부분집합의 개수 = ${nCr(n, k)}가지예요.`;
+      explain = `${n}명 중 ${k}명을 고르는 방법은 ${nCr(n, k)}가지예요. ${n}개짜리 집합에서 원소가 ${k}개인 부분집합의 수와 같아요.`;
     }
   }
   return {
     title: '부분집합 세기',
     prompt,
     input: { kind: 'number', unit: '가지' },
-    check: numberCheck(count, (v) => (v === count - 1 ? '거의 다 왔어요! 빠뜨린 한 가지(아무것도 안 고르기 등)가 있는지 확인해요.' : undefined)),
+    check: numberCheck(count, (v) => (v === count - 1 ? '거의 다 왔어요! 빠뜨린 경우가 하나 있어요. 아무것도 고르지 않는 경우도 세었나요?' : undefined)),
     answer: count,
     explain,
-    hints: ['하나씩 "넣는다 / 안 넣는다"를 정한다고 생각해 봐요.', '원소가 1개면 2가지, 2개면 4가지, 3개면 8가지… 하나 늘 때마다 어떻게 변하나요?', '원소가 하나 늘 때마다 방법의 수는 2배가 돼요.'],
+    hints: ['하나씩 넣을지 말지 정한다고 생각해 보세요.', '원소가 1개면 2가지, 2개면 4가지, 3개면 8가지… 하나 늘 때마다 어떻게 변하나요?', '원소가 하나 늘 때마다 방법의 수는 2배가 돼요.'],
   };
 };
 
@@ -218,8 +218,8 @@ export const day4: Generator = (level, rng) => {
       input: { kind: 'number', unit: '명' },
       check: numberCheck(total),
       answer: total,
-      explain: `${SA}+${SB}+${SC} − ${AB} − ${AC} − ${BC} + ${abc} = ${total}. 두 번 센 것은 빼고, 세 번 더했다가 세 번 뺀 "모두" 부분은 다시 더해요.`,
-      hints: ['세 수를 그냥 더하면 겹친 사람이 여러 번 세어져요.', '둘씩 겹친 수를 빼면, 세 가지 모두 한 사람은 몇 번 세어졌을까요?', '더하기 3번, 빼기 3번 → "모두" 부분은 0번 세어졌으니 한 번 더해 줘야 해요.'],
+      explain: `${SA}+${SB}+${SC} − ${AB} − ${AC} − ${BC} + ${abc} = ${total}. 둘씩 겹친 사람은 두 번 세었으니 빼요. 세 가지 모두 한 사람은 세 번 더하고 세 번 빼서 한 번도 안 센 셈이 됐어요. 그래서 한 번 다시 더해요.`,
+      hints: ['세 수를 그냥 더하면 겹친 사람이 여러 번 세어져요.', '둘씩 겹친 수를 빼면, 세 가지 모두 한 사람은 몇 번 세어졌을까요?', '3번 더하고 3번 빼면 "세 가지 모두" 부분은 한 번도 안 센 셈이에요. 한 번 더해 주세요.'],
     };
   }
   let prompt: string, ansN: number, explain: string;
@@ -235,14 +235,14 @@ export const day4: Generator = (level, rng) => {
     explain = `${A} + ${B} − ${both} = ${ansN}. 둘 다 좋아하는 친구는 두 번 세었으니 한 번 빼요.`;
   } else if (level === 3) {
     const N = A + B - both + neither;
-    prompt = `우리 반 ${N}명 중 ${p} ${A}명, ${q} ${B}명, 둘 다 ${both}명이 좋아해요. 둘 다 좋아하지 않는 친구는 몇 명일까요?`;
+    prompt = `우리 반은 ${N}명이에요. ${p}${pp(String(p), '을')} 좋아하는 친구는 ${A}명, ${q}${pp(String(q), '을')} 좋아하는 친구는 ${B}명, 둘 다 좋아하는 친구는 ${both}명이에요. 둘 다 좋아하지 않는 친구는 몇 명일까요?`;
     ansN = neither;
     explain = `하나라도 좋아하는 친구 = ${A}+${B}−${both} = ${A + B - both}명. ${N} − ${A + B - both} = ${neither}명.`;
   } else {
     const N = A + B - both;
-    prompt = `우리 반 ${N}명 모두가 ${p}와(과) ${q} 중 적어도 하나를 좋아해요. ${p} ${A}명, ${q} ${B}명이라면 둘 다 좋아하는 친구는 몇 명일까요?`;
+    prompt = `우리 반 ${N}명은 모두 ${p}${pp(String(p), '과')} ${q} 중 적어도 하나를 좋아해요. ${p}${pp(String(p), '을')} 좋아하는 친구는 ${A}명, ${q}${pp(String(q), '을')} 좋아하는 친구는 ${B}명이에요. 둘 다 좋아하는 친구는 몇 명일까요?`;
     ansN = both;
-    explain = `${A} + ${B} = ${A + B}명은 반 친구 수 ${N}보다 ${both}명 많아요. 그만큼이 두 번 세어진 친구, 즉 둘 다 좋아하는 친구예요.`;
+    explain = `${A} + ${B} = ${A + B}명은 반 친구 수 ${N}보다 ${both}명 많아요. 이만큼은 두 번 센 친구예요. 바로 둘 다 좋아하는 친구예요.`;
   }
   return {
     title: '겹친 것 세기',
@@ -283,8 +283,8 @@ export const day5: Generator = (level, rng) => {
       input: { kind: 'choice', options },
       check: choiceCheck(ids),
       answer: ids,
-      explain: `${envText(env)}${pp(String(envText(env)), '을')} 넣어 괄호 안부터 계산하면 ${val ? '참' : '거짓'}이에요.`,
-      hints: ['"그리고"는 둘 다 참일 때만 참, "또는"은 하나라도 참이면 참, "아님"은 반대로 바꿔요.', '괄호 안부터 하나씩 참/거짓으로 바꿔 써 보세요.', `가장 바깥 연산은 "${e.t === 'and' ? '그리고' : e.t === 'or' ? '또는' : e.t === 'not' ? '아님' : '변수'}"예요.`],
+      explain: `스위치 값(${envText(env)})을 넣고 괄호 안부터 계산하면 ${val ? '참' : '거짓'}이에요.`,
+      hints: ['"그리고"는 둘 다 참일 때만 참이에요. "또는"은 하나만 참이어도 참이에요. "아님"은 참과 거짓을 뒤집어요.', '괄호 안부터 하나씩 참/거짓으로 바꿔 써 보세요.', `가장 마지막에 계산하는 것은 "${e.t === 'and' ? '그리고' : e.t === 'or' ? '또는' : e.t === 'not' ? '아님' : '변수'}"예요.`],
     };
   }
   if (level === 4) {
@@ -300,7 +300,7 @@ export const day5: Generator = (level, rng) => {
       check: choiceCheck(ids),
       answer: ids,
       explain: `전구가 켜지는 경우: ${correct.join(' / ')}.`,
-      hints: ['네 가지 상태를 하나씩 식에 넣어 보세요.', '"그리고"가 바깥이면 두 부분이 모두 참이어야 해요.', `전구가 켜지는 상태는 ${correct.length}가지예요.`],
+      hints: ['네 가지 상태를 하나씩 식에 넣어 보세요.', '"그리고"를 가장 마지막에 계산한다면 두 부분이 모두 참이어야 해요.', `전구가 켜지는 상태는 ${correct.length}가지예요.`],
     };
   }
   const n = truthColumn(e, vars).filter(Boolean).length;
@@ -312,7 +312,7 @@ export const day5: Generator = (level, rng) => {
     check: numberCheck(n),
     answer: n,
     explain: `8가지 상태를 모두 확인하면 ${n}가지에서 참이에요.`,
-    hints: ['8가지 상태를 표로 적어 보세요 (진리표).', '식을 두 부분으로 나눠 각각 참인 경우를 먼저 찾아요.', 'A가 켜진 4가지와 꺼진 4가지를 나눠서 세어 보세요.'],
+    hints: ['8가지 상태를 표로 적어 보세요. 이 표가 진리표예요.', '식을 두 부분으로 나눠서, 부분마다 참인 경우를 먼저 찾아보세요.', 'A가 켜진 4가지와 꺼진 4가지를 나눠서 세어 보세요.'],
   };
 };
 
@@ -332,7 +332,7 @@ export const day6: Generator = (level, rng) => {
     const col = truthColumn(e, vars);
     return {
       title: '진리표 완성하기',
-      story: '진리표는 가능한 모든 경우를 빠짐없이 적은 표예요. 경우의 수는 2 × 2 × …',
+      story: '진리표는 나올 수 있는 경우를 빠짐없이 적은 표예요. 변수가 하나 늘면 줄 수가 두 배가 돼요.',
       prompt: `식 "${showExpr(e)}"의 결과 칸을 채우세요.`,
       input: { kind: 'truth', vars, exprLabel: showExpr(e) },
       check: (a) => {
@@ -358,12 +358,12 @@ export const day6: Generator = (level, rng) => {
     const { options, ids } = makeChoices(rng, [showExpr(e)], wrong.map((w) => showExpr(w)));
     return {
       title: '표를 보고 식 찾기',
-      prompt: '아래 진리표의 결과를 만드는 식은 무엇일까요?',
+      prompt: '아래 진리표와 결과가 똑같이 나오는 식은 무엇일까요?',
       visual: { kind: 'tables', tables: [{ title: '진리표', columns: ['A', 'B', '결과'], rows: truthRows(vars).map((env, i) => [env.A ? '참' : '거짓', env.B ? '참' : '거짓', col[i] ? '참' : '거짓']) }] },
       input: { kind: 'choice', options },
-      check: choiceCheck(ids, () => '그 식으로 표를 직접 계산해 보면 다른 줄이 생겨요.'),
+      check: choiceCheck(ids, () => '그 식으로 표를 직접 계산해 보세요. 결과가 다른 줄이 있어요.'),
       answer: ids,
-      explain: `"${showExpr(e)}"만 네 줄 모두 결과가 일치해요.`,
+      explain: `"${showExpr(e)}"로 계산해야 네 줄의 결과가 모두 같아요.`,
       hints: ['결과가 "참"인 줄을 먼저 보세요.', '선택지 식마다 4줄을 계산해 표와 비교해요.', `참인 줄: ${truthRows(vars).filter((_, i) => col[i]).map((r) => `A=${r.A ? '참' : '거짓'}, B=${r.B ? '참' : '거짓'}`).join(' / ')}`],
     };
   }
@@ -376,12 +376,12 @@ export const day6: Generator = (level, rng) => {
   const { options, ids } = makeChoices(rng, [showExpr(same)], traps.map((t) => showExpr(t)));
   return {
     title: '항상 같은 식',
-    story: '두 식이 모든 경우에 같은 결과를 내면 "논리적으로 같다"고 해요.',
-    prompt: `"${showExpr(base)}"와(과) 항상 같은 결과를 내는 식은?`,
+    story: '두 식이 어떤 경우에도 결과가 같으면 "논리적으로 같다"고 해요.',
+    prompt: `"${showExpr(base)}"${pp(showExpr(base), '과')} 결과가 언제나 같은 식은 무엇일까요?`,
     input: { kind: 'choice', options },
-    check: choiceCheck(ids, () => '진리표를 만들어 비교해 보면 다른 줄이 있어요.'),
+    check: choiceCheck(ids, () => '진리표를 만들어 비교해 보세요. 결과가 다른 줄이 있어요.'),
     answer: ids,
-    explain: `진리표를 그려 보면 "${showExpr(base)}"와 "${showExpr(same)}"는 모든 줄이 같아요.${eq === EQUIVS[0] || eq === EQUIVS[1] ? ' (드모르간 법칙: "아님"이 괄호 안으로 들어가면 그리고↔또는이 바뀌어요.)' : ''}`,
+    explain: `진리표를 그려 보면 "${showExpr(base)}"와 "${showExpr(same)}"는 모든 줄이 같아요.${eq === EQUIVS[0] || eq === EQUIVS[1] ? ' 드모르간 법칙이에요. "아님"을 괄호 안으로 넣으면 "그리고"와 "또는"이 서로 바뀌어요.' : ''}`,
     hints: ['두 식의 진리표를 나란히 그려 보세요.', '"아님"을 괄호 안으로 넣으면 "그리고"와 "또는"이 서로 바뀌어요.', '변수가 모두 참인 줄과 모두 거짓인 줄부터 비교해 보세요.'],
   };
 };

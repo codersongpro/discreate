@@ -37,7 +37,7 @@ export function CountTreeExplorer() {
         <Stepper label="셔츠" value={s} set={setS} min={1} max={3} />
         <Stepper label="바지" value={p} set={setP} min={1} max={3} />
         <Stepper label="모자" value={h} set={setH} min={0} max={2} />
-        <div className="callout idea">끝(잎)의 개수 = {cats.map((c) => c.n).join(' × ')} = <b data-testid="leaves">{leaves}</b>가지</div>
+        <div className="callout idea">가지 끝의 개수 = {cats.map((c) => c.n).join(' × ')} = <b data-testid="leaves">{leaves}</b>가지</div>
       </div>
       <div className="viz-wrap" style={{ maxHeight: 420, overflow: 'auto' }}><svg width={14 + 90 * cats.length + 20} height={H}>{els}<circle cx={14} cy={H / 2} r={5} fill="#14213d" /></svg></div>
     </div>
@@ -51,7 +51,7 @@ export function PermExplorer() {
   return (
     <div className="stack">
       <Stepper label="글자 수" value={n} set={setN} min={1} max={5} />
-      <p>{letters.join(', ')}를 한 줄로 세우는 방법: <b>{ps.length}</b>가지 = {letters.map((_, i) => n - i).join(' × ')}</p>
+      <p>{letters.join(', ')}{pp(letters.at(-1) ?? '', '을')} 한 줄로 세우는 방법: <b>{ps.length}</b>가지 = {letters.map((_, i) => n - i).join(' × ')}</p>
       <div className="row mono" style={{ maxHeight: 220, overflow: 'auto', gap: 6 }}>{ps.map((p) => <span key={p.join('')} className="chip" style={{ fontFamily: 'var(--mono)' }}>{p.join('')}</span>)}</div>
       <table className="data" style={{ maxWidth: 380 }}><thead><tr><th>n</th>{[1, 2, 3, 4, 5].map((k) => <th key={k}>{k}</th>)}</tr></thead><tbody><tr><td>n!</td>{[1, 2, 6, 24, 120].map((v, i) => <td key={i} style={{ opacity: i < n ? 1 : 0.25 }}>{v}</td>)}</tr></tbody></table>
     </div>
@@ -75,7 +75,7 @@ export function PascalExplorer() {
       <div className="stack">
         <Stepper label="세로 칸" value={r} set={(v) => { setR(v); setFilled(1); }} min={1} max={5} />
         <Stepper label="가로 칸" value={c} set={(v) => { setC(v); setFilled(1); }} min={1} max={5} />
-        <div className="callout">교차점의 수 = 위에서 오는 수 + 왼쪽에서 오는 수</div>
+        <div className="callout">교차점의 수는 위에서 오는 수와 왼쪽에서 오는 수를 더한 값이에요.</div>
         <div className="eyebrow">파스칼 삼각형</div>
         <div className="mono" style={{ textAlign: 'center', lineHeight: 1.9 }}>
           {Array.from({ length: 7 }, (_, n) => <div key={n}>{Array.from({ length: n + 1 }, (_, k) => nCr(n, k)).join('  ')}</div>)}
@@ -110,7 +110,7 @@ export function PigeonExplorer() {
           </div>
         ))}
       </div>
-      <div className="callout idea">구슬 {n}개, 상자 {m}개 → 가장 많은 상자: <b>{Math.max(...boxes)}</b>개. 아무리 고르게 넣어도 ⌈{n}÷{m}⌉ = <b>{Math.ceil(n / m) || 0}</b>개 이상인 상자가 반드시 있어요.</div>
+      <div className="callout idea">구슬 {n}개, 상자 {m}개 · 가장 많이 든 상자: <b>{Math.max(...boxes)}</b>개. 아무리 고르게 넣어도 <b>{Math.ceil(n / m) || 0}</b>개 이상 든 상자가 꼭 생겨요. ({n}÷{m}을 올림한 값)</div>
     </div>
   );
 }
@@ -125,7 +125,7 @@ export function ParityExplorer() {
         <div className="eyebrow">문 통과 실험</div>
         <div className="row" style={{ fontSize: 22 }}><span className="chip teal">앞</span><b>{order[0]}</b><span>→</span><b>{order[1]}</b><span className="chip">뒤</span></div>
         <div className="row"><button className="btn primary" onClick={() => setGates(gates + 1)}>■ 문 하나 통과</button><button className="btn ghost sm" onClick={() => setGates(0)}>처음부터</button></div>
-        <p className="mono">지난 문: {gates}개 ({gates % 2 === 0 ? '짝수' : '홀수'}) → {gates % 2 === 0 ? '처음 순서' : '바뀐 순서'}</p>
+        <p className="mono">지난 문: {gates}개 ({gates % 2 === 0 ? '짝수' : '홀수'}) · {gates % 2 === 0 ? '처음 순서' : '바뀐 순서'}</p>
       </div>
       <div className="stack">
         <div className="eyebrow">동전 뒤집기</div>
@@ -150,7 +150,7 @@ export function StairsExplorer() {
   return (
     <div className="stack">
       <Stepper label="계단" value={n} set={setN} min={1} max={7} />
-      <p>계단 {n}칸을 오르는 방법 <b>{seqs.length}</b>가지 <span className="small muted">(1로 끝나는 것 / 2로 끝나는 것으로 나눠 보세요)</span></p>
+      <p>계단 {n}칸을 오르는 방법 <b>{seqs.length}</b>가지 <span className="small muted">(마지막 걸음이 1칸인 것과 2칸인 것으로 나눠 보세요)</span></p>
       <div className="grid2">
         <div className="viz-wrap"><div className="eyebrow">마지막 걸음 1칸 · {seqs.filter((s) => s.at(-1) === 1).length}가지</div><div className="row mono">{seqs.filter((s) => s.at(-1) === 1).map((s, i) => <span key={i} className="chip">{s.join('+')}</span>)}</div></div>
         <div className="viz-wrap"><div className="eyebrow">마지막 걸음 2칸 · {seqs.filter((s) => s.at(-1) === 2).length}가지</div><div className="row mono">{seqs.filter((s) => s.at(-1) === 2).map((s, i) => <span key={i} className="chip">{s.join('+')}</span>)}</div></div>
